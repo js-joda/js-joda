@@ -86,7 +86,10 @@ describe('js-joda Year', () => {
     describe('range', () => {
         
         it('should return the range of YEAR_OF_ERA', () => {
-            assertEquals(testYear.range(ChronoField.YEAR_OF_ERA), ChronoField.YEAR_OF_ERA.range());
+            assertEquals(testYear.range(ChronoField.YEAR_OF_ERA), ValueRange.of(1, Year.MAX_VALUE));
+            assertEquals(Year.of(1).range(ChronoField.YEAR_OF_ERA), ValueRange.of(1, Year.MAX_VALUE));
+            assertEquals(Year.of(0).range(ChronoField.YEAR_OF_ERA), ValueRange.of(1, Year.MAX_VALUE + 1));
+            assertEquals(Year.of(-5).range(ChronoField.YEAR_OF_ERA), ValueRange.of(1, Year.MAX_VALUE + 1));
         });
         
         it('should return corresponding value of rangeRefindeBy for TemporalField', () => {

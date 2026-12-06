@@ -24,6 +24,7 @@ import { TemporalField } from './temporal/TemporalField';
 import { TemporalQueries } from './temporal/TemporalQueries';
 import { TemporalQuery, createTemporalQuery } from './temporal/TemporalQuery';
 import { TemporalUnit } from './temporal/TemporalUnit';
+import { ValueRange } from './temporal/ValueRange';
 import { YearConstants } from './YearConstants';
 import { YearMonth } from './YearMonth';
 import { ZoneId } from './ZoneId';
@@ -368,6 +369,9 @@ export class Year extends Temporal {
      * @throws DateTimeException if the range for the field cannot be obtained
      */
     range(field) {
+        if (field === ChronoField.YEAR_OF_ERA) {
+            return (this._year <= 0 ? ValueRange.of(1, Year.MAX_VALUE + 1) : ValueRange.of(1, Year.MAX_VALUE));
+        }
         if (this.isSupported(field)) {
             return field.range();
         } else if (field instanceof ChronoField) {
