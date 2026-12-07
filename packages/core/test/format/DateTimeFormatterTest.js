@@ -16,6 +16,9 @@ import { LocalDateTime } from '../../src/LocalDateTime';
 import { ZoneOffset } from '../../src/ZoneOffset';
 import { LocalDate } from '../../src/LocalDate';
 import { LocalTime } from '../../src/LocalTime';
+import { OffsetDateTime } from '../../src/OffsetDateTime';
+import { IsoChronology } from '../../src/chrono/IsoChronology';
+import { TemporalQueries } from '../../src/temporal/TemporalQueries';
 
 /* these tests are not copied from threetenbp, but js-joda tests to increase coverage */
 describe('js-joda DateTimeFormatterTest', () => {
@@ -42,8 +45,22 @@ describe('js-joda DateTimeFormatterTest', () => {
     describe('ISO formatters', () => {
         const zonedDateTime = LocalDateTime.parse('2018-04-28T12:34').atZone(ZoneOffset.ofHours(2));
 
+        // an offset that is not whole hours or minutes, and UTC
+        const oddOffset = OffsetDateTime.of(LocalDateTime.parse('2018-01-01T00:00'), ZoneOffset.ofHoursMinutesSeconds(-5, -30, -15));
+        const utc = OffsetDateTime.of(LocalDateTime.parse('2018-01-01T00:00'), ZoneOffset.UTC);
+
         it('should properly use BASIC_ISO_DATE format', () => {
-            checkFormat(DateTimeFormatter.BASIC_ISO_DATE, '20180428');
+            const f = DateTimeFormatter.BASIC_ISO_DATE;
+            checkFormat(f, '20180428+0200');
+            checkFormat(f, '20180101-053015', oddOffset);
+            checkFormat(f, '20180101Z', utc);
+            checkFormat(f, '20180428', LocalDate.of(2018, 4, 28));
+            checkFormat(f, '20180428', LocalDateTime.parse('2018-04-28T12:34'));
+            expect(LocalDate.parse('20180428', f)).to.eql(LocalDate.of(2018, 4, 28));
+            expect(LocalDate.parse('20180428+0200', f)).to.eql(LocalDate.of(2018, 4, 28));
+            expect(LocalDate.parse('20180428Z', f)).to.eql(LocalDate.of(2018, 4, 28));
+            expect(LocalDate.parse('20180428z', f)).to.eql(LocalDate.of(2018, 4, 28));
+            expect(f.parse('20180101-053015').query(TemporalQueries.offset())).to.eql(ZoneOffset.ofHoursMinutesSeconds(-5, -30, -15));
         });
 
         it('should properly use ISO_LOCAL_DATE format', () => {
@@ -75,7 +92,15 @@ describe('js-joda DateTimeFormatterTest', () => {
         });
 
         it('should properly use ISO_ORDINAL_DATE format', () => {
-            checkFormat(DateTimeFormatter.ISO_ORDINAL_DATE, '2018-118');
+            checkFormat(DateTimeFormatter.ISO_ORDINAL_DATE, '2018-118+02:00');
+            checkFormat(DateTimeFormatter.ISO_ORDINAL_DATE, '2018-001-05:30:15', oddOffset);
+            checkFormat(DateTimeFormatter.ISO_ORDINAL_DATE, '2018-001Z', utc);
+            checkFormat(DateTimeFormatter.ISO_ORDINAL_DATE, '2018-118', LocalDate.of(2018, 4, 28));
+            expect(LocalDate.parse('2018-118+02:00', DateTimeFormatter.ISO_ORDINAL_DATE)).to.eql(LocalDate.of(2018, 4, 28));
+            expect(LocalDate.parse('2018-1Z', DateTimeFormatter.ISO_ORDINAL_DATE)).to.eql(LocalDate.of(2018, 1, 1));
+            expect(LocalDate.parse('2018-001z', DateTimeFormatter.ISO_ORDINAL_DATE)).to.eql(LocalDate.of(2018, 1, 1));
+            expect(DateTimeFormatter.ISO_ORDINAL_DATE.parse('2018-118+02:00').query(TemporalQueries.offset())).to.eql(ZoneOffset.ofHours(2));
+            expect(DateTimeFormatter.ISO_ORDINAL_DATE.chronology()).to.equal(IsoChronology.INSTANCE);
             expect(LocalDateTime.parse('2018-01-01T00:00').format(DateTimeFormatter.ISO_ORDINAL_DATE)).to.eql('2018-001');
             expect(LocalDate.of(2018, 2, 9).format(DateTimeFormatter.ISO_ORDINAL_DATE)).to.eql('2018-040');
             expect(LocalDate.parse('2018-001', DateTimeFormatter.ISO_ORDINAL_DATE)).to.eql(LocalDate.of(2018, 1, 1));
@@ -85,7 +110,14 @@ describe('js-joda DateTimeFormatterTest', () => {
         });
 
         it('should properly use ISO_WEEK_DATE format', () => {
-            checkFormat(DateTimeFormatter.ISO_WEEK_DATE, '2018-W17-6');
+            const f = DateTimeFormatter.ISO_WEEK_DATE;
+            checkFormat(f, '2018-W17-6+02:00');
+            checkFormat(f, '2018-W01-1-05:30:15', oddOffset);
+            checkFormat(f, '2018-W01-1Z', utc);
+            checkFormat(f, '2018-W17-6', LocalDate.of(2018, 4, 28));
+            expect(LocalDate.parse('2018-W17-6+02:00', f)).to.eql(LocalDate.of(2018, 4, 28));
+            expect(LocalDate.parse('2018-w17-6z', f)).to.eql(LocalDate.of(2018, 4, 28));
+            expect(f.parse('2018-W17-6+02:00').query(TemporalQueries.offset())).to.eql(ZoneOffset.ofHours(2));
         });
 
         it('should parse and format ISO_WEEK_DATE against ISO-8601 week dates', () => {
