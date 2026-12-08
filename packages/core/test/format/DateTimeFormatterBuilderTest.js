@@ -9,7 +9,7 @@ import '../_init';
 
 import { ChronoField } from '../../src/temporal/ChronoField';
 import { DateTimeFormatterBuilder } from '../../src/format/DateTimeFormatterBuilder';
-import { IllegalArgumentException } from '../../src/errors';
+import { DateTimeParseException, IllegalArgumentException } from '../../src/errors';
 import { LocalDate } from '../../src/LocalDate';
 import { LocalDateTime } from '../../src/LocalDateTime';
 import { LocalTime } from '../../src/LocalTime';
@@ -149,6 +149,20 @@ describe('js-joda DateTimeFormatterBuilderTest', () => {
                 .toFormatter(ResolverStyle.STRICT); // ResolverStyle.STRICT expects an Era for 'yyyy' otherwise i would fail to validate.
 
             expect(() => { LocalDate.parse('01.01.1970', f); }).not.to.throw();
+        });
+    });
+
+    describe('fraction width before an offset', () => {
+        it('should require all fraction digits before the offset', () => {
+            const f = builder.appendPattern('HH:mm:ss.SSSXXX').toFormatter();
+            expect(() => f.parse('12:00:00.12Z')).to.throw(DateTimeParseException);
+            expect(() => f.parse('12:00:00.12+01:00')).to.throw(DateTimeParseException);
+            expect(f.parse('12:00:00.123Z').getLong(ChronoField.NANO_OF_SECOND)).to.equal(123000000);
+        });
+
+        it('should accept a shorter fraction when parsing leniently', () => {
+            const f = builder.parseLenient().appendPattern('HH:mm:ss.SSSXXX').toFormatter();
+            expect(f.parse('12:00:00.12Z').getLong(ChronoField.NANO_OF_SECOND)).to.equal(120000000);
         });
     });
 
