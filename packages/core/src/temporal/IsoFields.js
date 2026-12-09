@@ -787,8 +787,9 @@ class Unit extends TemporalUnit {
                 return temporal.with(WEEK_BASED_YEAR, added);
             }
             case QUARTER_YEARS:
-                // no overflow (256 is multiple of 4)
-                return temporal.plus(MathUtil.intDiv(periodToAdd, 256), ChronoUnit.YEARS).plus(MathUtil.intMod(periodToAdd, 256) * 3, ChronoUnit.MONTHS);
+                // same as java.time: whole years first, then the remaining quarters as months
+                // (Feb 29 clamps in the year step)
+                return temporal.plus(MathUtil.intDiv(periodToAdd, 4), ChronoUnit.YEARS).plus(MathUtil.intMod(periodToAdd, 4) * 3, ChronoUnit.MONTHS);
             default:
                 throw new IllegalStateException('Unreachable');
         }
