@@ -673,9 +673,12 @@ export function _init() {
         .toFormatter(ResolverStyle.STRICT).withChronology(IsoChronology.INSTANCE);
 
     DateTimeFormatter.BASIC_ISO_DATE = new DateTimeFormatterBuilder()
+        .parseCaseInsensitive()
         .appendValue(ChronoField.YEAR, 4, 10, SignStyle.EXCEEDS_PAD)
         .appendValue(ChronoField.MONTH_OF_YEAR, 2)
         .appendValue(ChronoField.DAY_OF_MONTH, 2)
+        .optionalStart()
+        .appendOffset('+HHMMss', 'Z')
         .toFormatter(ResolverStyle.STRICT).withChronology(IsoChronology.INSTANCE);
 
     DateTimeFormatter.ISO_OFFSET_DATE = new DateTimeFormatterBuilder()
@@ -691,12 +694,15 @@ export function _init() {
         .toFormatter(ResolverStyle.STRICT).withChronology(IsoChronology.INSTANCE);
 
     DateTimeFormatter.ISO_ORDINAL_DATE = new DateTimeFormatterBuilder()
+        .parseCaseInsensitive()
         .appendValue(ChronoField.YEAR, 4, 10, SignStyle.EXCEEDS_PAD)
         .appendLiteral('-')
         .parseLenient()
         .appendValue(ChronoField.DAY_OF_YEAR, 3)
         .parseStrict()
-        .toFormatter(ResolverStyle.STRICT);
+        .optionalStart()
+        .appendOffsetId()
+        .toFormatter(ResolverStyle.STRICT).withChronology(IsoChronology.INSTANCE);
 
     DateTimeFormatter.ISO_WEEK_DATE = new DateTimeFormatterBuilder()
         .parseCaseInsensitive()
@@ -705,6 +711,8 @@ export function _init() {
         .appendValue(IsoFields.WEEK_OF_WEEK_BASED_YEAR, 2)
         .appendLiteral('-')
         .appendValue(ChronoField.DAY_OF_WEEK, 1)
+        .optionalStart()
+        .appendOffsetId()
         .toFormatter(ResolverStyle.STRICT).withChronology(IsoChronology.INSTANCE);
 
     DateTimeFormatter.ISO_DATE = new DateTimeFormatterBuilder()
