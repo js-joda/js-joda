@@ -105,10 +105,10 @@ export class FractionPrinterParser {
             const ch = text.charAt(pos++);
             const digit = context.symbols().convertToDigit(ch);
             if (digit < 0) {
+                pos--;
                 if (pos < minEndPos) {
                     return ~position;  // need at least min width digits
                 }
-                pos--;
                 break;
             }
             total = total * 10 + digit;
