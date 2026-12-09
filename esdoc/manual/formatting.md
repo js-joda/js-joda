@@ -164,11 +164,11 @@ console.log(z.toString()); // 2021-10-05T17:08:24+01:00[GMT]
 | ISO_INSTANT           | '2011-12-03T10:15:30Z' |
 | ISO_OFFSET_DATE_TIME  | '2011-12-03T10:15:30+01:00' |
 | ISO_ZONED_DATE_TIME   | '2011-12-03T10:15:30+01:00[Europe/Paris]' |
-| BASIC_ISO_DATE        | '20111203' |
+| BASIC_ISO_DATE        | '20111203+0100', '20111203' |
 | ISO_OFFSET_DATE       | '2011-12-03+01:00' |
 | ISO_OFFSET_TIME       | '10:15:30+01:00' |
-| ISO_ORDINAL_DATE      | '2012-337' |   
-| ISO_WEEK_DATE         | '2012-W48-6' |
+| ISO_ORDINAL_DATE      | '2012-337+01:00', '2012-337' |
+| ISO_WEEK_DATE         | '2012-W48-6+01:00', '2012-W48-6' |
 | ISO_DATE              | '2011-12-03+01:00', '2011-12-03' |
 | ISO_TIME              | '10:15:30+01:00', '10:15:30' |
 | ISO_DATE_TIME         | '2011-12-03T10:15:30+01:00' |
