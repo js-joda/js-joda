@@ -20,7 +20,7 @@ import { TemporalField } from '../src/temporal/TemporalField';
 import { TemporalQuery } from '../src/temporal/TemporalQuery';
 import { TemporalUnit } from '../src/temporal/TemporalUnit';
 import { ZoneOffset } from '../src/ZoneOffset';
-import { DateTimeException, NullPointerException, UnsupportedTemporalTypeException } from '../src/errors';
+import { ArithmeticException, DateTimeException, NullPointerException, UnsupportedTemporalTypeException } from '../src/errors';
 
 /* these are not covered by the threetenbp ported tests */
 describe('js-joda Instant', () => {
@@ -265,6 +265,17 @@ describe('js-joda Instant', () => {
             assertEquals(instant.until(end, ChronoUnit.SECONDS), MathUtil.intDiv(diffMillis, 1000));
             assertEquals(diffMillis, 6315090224047);
             assertEquals(instant.until(end, ChronoUnit.MICROS), diffMillis * 1000 + 48);
+        });
+
+        it('should only reject NANOS when the full difference overflows', () => {
+            const start = Instant.ofEpochSecond(0, 900000000);
+            const end = start.plusNanos(MathUtil.MAX_SAFE_INTEGER);
+            assertEquals(start.until(end, ChronoUnit.NANOS), MathUtil.MAX_SAFE_INTEGER);
+            assertEquals(end.until(start, ChronoUnit.NANOS), MathUtil.MIN_SAFE_INTEGER);
+
+            const beyond = end.plusNanos(1);
+            expect(() => start.until(beyond, ChronoUnit.NANOS)).to.throw(ArithmeticException);
+            expect(() => beyond.until(start, ChronoUnit.NANOS)).to.throw(ArithmeticException);
         });
 
         it('should truncate MICROS toward zero when the nano of the end is smaller', () => {
