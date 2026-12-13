@@ -653,6 +653,12 @@ describe('org.threeten.bp.format.TestDateTimeFormatterBuilder',() => {
             const f = builder.toFormatter();
             assertEquals(f.toString(), 'ZoneId()');
         });
+
+        it('test_appendZoneRegionId', () => {
+            builder.appendZoneRegionId();
+            const f = builder.toFormatter();
+            assertEquals(f.toString(), 'ZoneRegionId()');
+        });
     });
 
 });

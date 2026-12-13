@@ -13,7 +13,9 @@ import { DateTimeFormatterBuilder } from '../../src/format/DateTimeFormatterBuil
 import { ChronoField } from '../../src/temporal/ChronoField';
 import { IsoFields } from '../../src/temporal/IsoFields';
 import { LocalDateTime } from '../../src/LocalDateTime';
+import { ZoneId } from '../../src/ZoneId';
 import { ZoneOffset } from '../../src/ZoneOffset';
+import { ZonedDateTime } from '../../src/ZonedDateTime';
 import { LocalDate } from '../../src/LocalDate';
 import { LocalTime } from '../../src/LocalTime';
 import { OffsetDateTime } from '../../src/OffsetDateTime';
@@ -88,7 +90,19 @@ describe('js-joda DateTimeFormatterTest', () => {
         });
 
         it('should properly use ISO_ZONED_DATE_TIME format', () => {
-            checkFormat(DateTimeFormatter.ISO_ZONED_DATE_TIME, '2018-04-28T12:34:00+02:00[+02:00]');
+            const f = DateTimeFormatter.ISO_ZONED_DATE_TIME;
+            const localDateTime = LocalDateTime.parse('2018-04-28T12:34');
+            // a zone that is a ZoneOffset is not printed again in brackets
+            checkFormat(f, '2018-04-28T12:34:00+02:00');
+            checkFormat(f, '2018-04-28T12:34:00Z', localDateTime.atZone(ZoneOffset.UTC));
+            checkFormat(f, '2018-01-01T00:00:00-05:30:15', oddOffset);
+            // a region zone is printed in brackets
+            checkFormat(f, '2018-04-28T12:34:00Z[UTC]', localDateTime.atZone(ZoneId.of('UTC')));
+            checkFormat(f, '2018-04-28T12:34:00+02:00[UTC+02:00]', localDateTime.atZone(ZoneId.of('UTC+02:00')));
+            // an offset in brackets can still be parsed
+            expect(ZonedDateTime.parse('2018-04-28T12:34:00+02:00[+02:00]', f).toString()).to.eql('2018-04-28T12:34+02:00');
+            expect(ZonedDateTime.parse('2018-04-28T12:34:00Z[Z]', f).toString()).to.eql('2018-04-28T12:34Z');
+            expect(ZonedDateTime.parse(zonedDateTime.format(f), f).equals(zonedDateTime)).to.be.true;
         });
 
         it('should properly use ISO_ORDINAL_DATE format', () => {
