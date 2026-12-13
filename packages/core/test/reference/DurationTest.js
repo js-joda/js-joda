@@ -2038,11 +2038,13 @@ describe('org.threeten.bp.TestDuration', () => {
             expect(Duration.ofSeconds(-12, -20).negated()).to.eql(Duration.ofSeconds(12, 20));
             expect(Duration.ofSeconds(-12, 20).negated()).to.eql(Duration.ofSeconds(12, -20));
             expect(Duration.ofSeconds(MAX_SAFE_INTEGER).negated()).to.eql(Duration.ofSeconds(-MAX_SAFE_INTEGER));
+            expect(Duration.ofSeconds(MIN_SAFE_INTEGER).negated()).to.eql(Duration.ofSeconds(MAX_SAFE_INTEGER));
+            expect(Duration.ofSeconds(MIN_SAFE_INTEGER, 1).negated()).to.eql(Duration.ofSeconds(MAX_SAFE_INTEGER - 1, 999999999));
         });
 
         it('test_negated_overflow', () => {
             expect(() => {
-                Duration.ofSeconds(MIN_SAFE_INTEGER).negated();
+                Duration.ofSeconds(MAX_SAFE_INTEGER, 1).negated();
             }).to.throw(ArithmeticException);
         });
 
@@ -2060,10 +2062,8 @@ describe('org.threeten.bp.TestDuration', () => {
             expect(Duration.ofSeconds(MAX_SAFE_INTEGER).abs()).to.eql(Duration.ofSeconds(MAX_SAFE_INTEGER));
         });
 
-        it('test_abs_overflow', () => {
-            expect(() => {
-                Duration.ofSeconds(MIN_SAFE_INTEGER).negated();
-            }).to.throw(ArithmeticException);
+        it('test_abs_minimum', () => {
+            expect(Duration.ofSeconds(MIN_SAFE_INTEGER).abs()).to.eql(Duration.ofSeconds(MAX_SAFE_INTEGER));
         });
 
     });
