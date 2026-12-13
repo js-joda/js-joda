@@ -864,7 +864,7 @@ implements Temporal, TemporalAdjuster, Serializable */ {
                 case ChronoUnit.SECONDS: return this.plusSeconds(amountToAdd);
                 case ChronoUnit.MINUTES: return this.plusMinutes(amountToAdd);
                 case ChronoUnit.HOURS: return this.plusHours(amountToAdd);
-                case ChronoUnit.HALF_DAYS: return this.plusDays(MathUtil.intDiv(amountToAdd, 256)).plusHours(MathUtil.intMod(amountToAdd, 256) * 12);  // no overflow (256 is multiple of 2)
+                case ChronoUnit.HALF_DAYS: return this.plusDays(MathUtil.intDiv(amountToAdd, 2)).plusHours(MathUtil.intMod(amountToAdd, 2) * 12);
             }
             return this._withDateTime(this._date.plus(amountToAdd, unit), this._time);
         }

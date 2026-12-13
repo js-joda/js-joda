@@ -8,10 +8,18 @@ import { expect } from 'chai';
 import './_init';
 
 import { LocalDateTime } from '../src/LocalDateTime';
+import { ChronoUnit } from '../src/temporal/ChronoUnit';
 import { NullPointerException, DateTimeException } from '../src/errors';
 
 /* these are not covered by the threetenbp ported tests */
 describe('js-joda LocalDateTime', () => {
+
+    it('should count every pair of half-days as a full day', () => {
+        const start = LocalDateTime.of(2024, 1, 1, 18, 30);
+        expect(start.plus(256, ChronoUnit.HALF_DAYS)).to.eql(start.plusDays(128));
+        expect(start.plus(257, ChronoUnit.HALF_DAYS)).to.eql(start.plusDays(128).plusHours(12));
+        expect(start.minus(257, ChronoUnit.HALF_DAYS)).to.eql(start.minusDays(128).minusHours(12));
+    });
 
     describe('of factory', () => {
         it('should create a LocalDateTime instance for a valid date', () => {
