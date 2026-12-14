@@ -418,6 +418,18 @@ describe('org.threeten.bp.TestDuration', () => {
             });
         });
 
+        ['P1DT', 'P1Dt', 'p1dt', 'P0Dt'].forEach((text) => {
+            it(`factory_parse_timeDesignator rejects ${text}`, () => {
+                expect(() => Duration.parse(text)).to.throw(DateTimeParseException);
+            });
+        });
+
+        [['P1Dt2h', 26], ['P1D', 24]].forEach(([text, hours]) => {
+            it(`factory_parse_timeDesignator accepts ${text}`, () => {
+                expect(Duration.parse(text)).to.eql(Duration.ofHours(hours));
+            });
+        });
+
         it('factory_parse_comma', () => {
             data_parse.forEach((val) => {
                 const [text, expectedSeconds, expectedNanos] = val;

@@ -319,7 +319,7 @@ export class Duration extends TemporalAmount /*implements TemporalAmount, Compar
         const matches = PATTERN.exec(text);
         if (matches !== null) {
             // check for letter T but no time sections
-            if ('T' === matches[3] === false) {
+            if (matches[3] !== 'T' && matches[3] !== 't') {
                 const negate = '-' === matches[1];
                 const dayMatch = matches[2];
                 const hourMatch = matches[4];
