@@ -2074,6 +2074,22 @@ describe('org.threeten.bp.TestDuration', () => {
             expect(test.toNanos()).to.eql(321123456789);
         });
 
+        it('test_toNanos_min_roundtrip', () => {
+            expect(Duration.ofNanos(MIN_SAFE_INTEGER).toNanos()).to.eql(MIN_SAFE_INTEGER);
+            expect(Duration.ofNanos(MIN_SAFE_INTEGER + 1).toNanos()).to.eql(MIN_SAFE_INTEGER + 1);
+        });
+
+        it('test_toNanos_negative_overflow', () => {
+            const test = Duration.ofNanos(MIN_SAFE_INTEGER).minusNanos(1);
+            expect(() => test.toNanos()).to.throw(ArithmeticException);
+        });
+
+        it('test_toNanos_negative_roundtrip', () => {
+            [-1, -1000, -1001].forEach(nanos => {
+                expect(Duration.ofNanos(nanos).toNanos()).to.eql(nanos);
+            });
+        });
+
         it('test_toNanos_max', () => {
             const test = Duration.ofSeconds(0, MAX_SAFE_INTEGER);
             expect(test.toNanos()).to.eql(MAX_SAFE_INTEGER);
@@ -2146,6 +2162,29 @@ describe('org.threeten.bp.TestDuration', () => {
         it('test_toMillis', () => {
             const test = Duration.ofSeconds(321, 123456789);
             expect(test.toMillis()).to.eql(321000 + 123);
+        });
+
+        it('test_toMillis_min_roundtrip', () => {
+            expect(Duration.ofMillis(MIN_SAFE_INTEGER).toMillis()).to.eql(MIN_SAFE_INTEGER);
+            expect(Duration.ofMillis(MIN_SAFE_INTEGER + 1).toMillis()).to.eql(MIN_SAFE_INTEGER + 1);
+        });
+
+        it('test_toMillis_negative_overflow', () => {
+            const test = Duration.ofMillis(MIN_SAFE_INTEGER).minusMillis(1);
+            expect(() => test.toMillis()).to.throw(ArithmeticException);
+        });
+
+        it('test_toMillis_negative_roundtrip', () => {
+            [-1, -1000, -1001].forEach(millis => {
+                expect(Duration.ofMillis(millis).toMillis()).to.eql(millis);
+            });
+        });
+
+        it('test_toMillis_negative_fraction', () => {
+            expect(Duration.ofNanos(-1).toMillis()).to.eql(-1);
+            expect(Duration.ofNanos(-1000001).toMillis()).to.eql(-2);
+            expect(Duration.ofNanos(-999999999).toMillis()).to.eql(-1000);
+            expect(Duration.ofNanos(-1000000001).toMillis()).to.eql(-1001);
         });
 
         it('test_toMillis_max', () => {

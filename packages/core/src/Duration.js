@@ -1091,9 +1091,12 @@ export class Duration extends TemporalAmount /*implements TemporalAmount, Compar
      * @throws ArithmeticException if numeric overflow occurs
      */
     toMillis() {
-        let millis = Math.round(MathUtil.safeMultiply(this._seconds, 1000));
-        millis = MathUtil.safeAdd(millis, MathUtil.intDiv(this._nanos, 1000000));
-        return millis;
+        const millisPart = MathUtil.intDiv(this._nanos, 1000000);
+        // Avoid an overflowing intermediate product for negative fractional seconds.
+        if (this._seconds < 0 && millisPart > 0) {
+            return MathUtil.safeAdd(MathUtil.safeMultiply(this._seconds + 1, 1000), millisPart - 1000);
+        }
+        return MathUtil.safeAdd(MathUtil.safeMultiply(this._seconds, 1000), millisPart);
     }
 
     /**
@@ -1106,9 +1109,12 @@ export class Duration extends TemporalAmount /*implements TemporalAmount, Compar
      * @throws ArithmeticException if numeric overflow occurs
      */
     toNanos() {
-        let totalNanos = MathUtil.safeMultiply(this._seconds, LocalTime.NANOS_PER_SECOND);
-        totalNanos = MathUtil.safeAdd(totalNanos, this._nanos);
-        return totalNanos;
+        // As in toMillis, keep both terms non-positive for negative fractional seconds.
+        if (this._seconds < 0 && this._nanos > 0) {
+            return MathUtil.safeAdd(MathUtil.safeMultiply(this._seconds + 1, LocalTime.NANOS_PER_SECOND),
+                this._nanos - LocalTime.NANOS_PER_SECOND);
+        }
+        return MathUtil.safeAdd(MathUtil.safeMultiply(this._seconds, LocalTime.NANOS_PER_SECOND), this._nanos);
     }
 
     //-----------------------------------------------------------------------
