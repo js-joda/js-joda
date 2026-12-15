@@ -804,7 +804,7 @@ export class Instant extends Temporal {
             switch (unit) {
                 case ChronoUnit.NANOS: return this._subsecondUnitsUntil(end, 1);
                 case ChronoUnit.MICROS: return this._subsecondUnitsUntil(end, 1000);
-                case ChronoUnit.MILLIS: return MathUtil.safeSubtract(end.toEpochMilli(), this.toEpochMilli());
+                case ChronoUnit.MILLIS: return this._subsecondUnitsUntil(end, 1000000);
                 case ChronoUnit.SECONDS: return this._secondsUntil(end);
                 case ChronoUnit.MINUTES: return MathUtil.intDiv(this._secondsUntil(end), LocalTime.SECONDS_PER_MINUTE);
                 case ChronoUnit.HOURS: return MathUtil.intDiv(this._secondsUntil(end), LocalTime.SECONDS_PER_HOUR);
