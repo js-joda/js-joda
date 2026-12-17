@@ -260,9 +260,10 @@ export class ReducedPrinterParser extends NumberPrinterParser {
      * @param {number} maxWidth  the field max width, from 1 to 10
      * @param {number} baseValue  the base value
      * @param {ChronoLocalDate} baseDate  the base date
+     * @param {number} subsequentWidth  the width reserved for adjacent values, or -1 for fixed width
      */
-    constructor(field, width, maxWidth, baseValue, baseDate) {
-        super(field, width, maxWidth, SignStyle.NOT_NEGATIVE);
+    constructor(field, width, maxWidth, baseValue, baseDate, subsequentWidth=0) {
+        super(field, width, maxWidth, SignStyle.NOT_NEGATIVE, subsequentWidth);
         if (width < 1 || width > 10) {
             throw new IllegalArgumentException(`The width must be from 1 to 10 inclusive but was ${width}`);
         }
@@ -355,15 +356,10 @@ export class ReducedPrinterParser extends NumberPrinterParser {
             this._subsequentWidth + subsequentWidth);
     }
 
-    /**
-     *
-     * @param {DateTimeParseContext} context
-     */
-    isFixedWidth(context) {
-        if (context.isStrict() === false) {
-            return false;
-        }
-        return super.isFixedWidth(context);
+    _isFixedWidth() {
+        // In lenient mode a reduced field can still accept the full value.
+        // NumberPrinterParser already enforces the declared widths in strict mode.
+        return false;
     }
 
     toString() {
