@@ -20,7 +20,7 @@ import { TemporalField } from '../src/temporal/TemporalField';
 import { TemporalQuery } from '../src/temporal/TemporalQuery';
 import { TemporalUnit } from '../src/temporal/TemporalUnit';
 import { ZoneOffset } from '../src/ZoneOffset';
-import { DateTimeException, NullPointerException, UnsupportedTemporalTypeException } from '../src/errors';
+import { ArithmeticException, DateTimeException, NullPointerException, UnsupportedTemporalTypeException } from '../src/errors';
 
 /* these are not covered by the threetenbp ported tests */
 describe('js-joda Instant', () => {
@@ -275,6 +275,28 @@ describe('js-joda Instant', () => {
             assertEquals(Instant.EPOCH.until(Instant.ofEpochSecond(-1, 1), ChronoUnit.MICROS), -999999);
             assertEquals(Instant.ofEpochSecond(-1, 1).until(Instant.EPOCH, ChronoUnit.MICROS), 999999);
             assertEquals(Instant.ofEpochSecond(0, 1500).until(Instant.EPOCH, ChronoUnit.MICROS), -1);
+        });
+
+        it('should truncate MILLIS toward zero', () => {
+            const start = Instant.ofEpochSecond(0, 500000);
+            const end = Instant.ofEpochSecond(0, 2000000);
+            assertEquals(start.until(end, ChronoUnit.MILLIS), 1);
+            assertEquals(end.until(start, ChronoUnit.MILLIS), -1);
+            assertEquals(Instant.ofEpochSecond(0, 1500000).until(Instant.ofEpochSecond(1, 0), ChronoUnit.MILLIS), 998);
+            assertEquals(Instant.EPOCH.until(Instant.ofEpochSecond(-1, 1), ChronoUnit.MILLIS), -999);
+            assertEquals(Instant.ofEpochSecond(-1, 1).until(Instant.EPOCH, ChronoUnit.MILLIS), 999);
+            assertEquals(Instant.EPOCH.until(Instant.ofEpochSecond(-1, 999999999), ChronoUnit.MILLIS), 0);
+        });
+
+        it('should return MILLIS for instants far from the epoch', () => {
+            assertEquals(Instant.MIN.until(Instant.MIN.plusNanos(1500000), ChronoUnit.MILLIS), 1);
+            assertEquals(Instant.MAX.until(Instant.MAX.minusSeconds(60), ChronoUnit.MILLIS), -60000);
+            const start = Instant.ofEpochSecond(0, 500000000);
+            const end = Instant.ofEpochSecond(9007199254741, 0);
+            assertEquals(start.until(end, ChronoUnit.MILLIS), 9007199254740500);
+            assertEquals(end.until(start, ChronoUnit.MILLIS), -9007199254740500);
+            expect(() => Instant.EPOCH.until(end, ChronoUnit.MILLIS)).to.throw(ArithmeticException);
+            expect(() => end.until(Instant.EPOCH, ChronoUnit.MILLIS)).to.throw(ArithmeticException);
         });
 
         it('should return corresponding value of addTo for TemporalUnit', () => {

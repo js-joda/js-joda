@@ -804,7 +804,7 @@ export class Instant extends Temporal {
             switch (unit) {
                 case ChronoUnit.NANOS: return this._nanosUntil(end);
                 case ChronoUnit.MICROS: return this._microsUntil(end);
-                case ChronoUnit.MILLIS: return MathUtil.safeSubtract(end.toEpochMilli(), this.toEpochMilli());
+                case ChronoUnit.MILLIS: return this._millisUntil(end);
                 case ChronoUnit.SECONDS: return this._secondsUntil(end);
                 case ChronoUnit.MINUTES: return MathUtil.intDiv(this._secondsUntil(end), LocalTime.SECONDS_PER_MINUTE);
                 case ChronoUnit.HOURS: return MathUtil.intDiv(this._secondsUntil(end), LocalTime.SECONDS_PER_HOUR);
@@ -846,6 +846,26 @@ export class Instant extends Temporal {
         const secsDiff = MathUtil.safeSubtract(end.epochSecond(), this.epochSecond());
         const totalNanos = MathUtil.safeMultiply(secsDiff, LocalTime.NANOS_PER_SECOND);
         return MathUtil.safeAdd(totalNanos, end.nano() - this.nano());
+    }
+
+    /**
+     *
+     * @param {Temporal} end
+     * @returns {number}
+     * @private
+     */
+    _millisUntil(end) {
+        let secsDiff = MathUtil.safeSubtract(end.epochSecond(), this.epochSecond());
+        let nanosDiff = end.nano() - this.nano();
+        if (secsDiff > 0 && nanosDiff < 0) {
+            secsDiff--;
+            nanosDiff += LocalTime.NANOS_PER_SECOND;
+        } else if (secsDiff < 0 && nanosDiff > 0) {
+            secsDiff++;
+            nanosDiff -= LocalTime.NANOS_PER_SECOND;
+        }
+        const totalMillis = MathUtil.safeMultiply(secsDiff, 1000);
+        return MathUtil.safeAdd(totalMillis, MathUtil.intDiv(nanosDiff, NANOS_PER_MILLI));
     }
 
     /**
