@@ -114,9 +114,12 @@ export class OffsetIdPrinterParser  {
             const negative = (sign === '-' ? -1 : 1);
             const array = [0,0,0,0];
             array[0] = position + 1;
+            // In strict mode only ss and SS allow seconds, and SS requires them.
+            const strict = context.isStrict();
+            const parseSeconds = !strict || this.type >= 5;
             if ((this._parseNumber(array, 1, text, true) ||
-                this._parseNumber(array, 2, text, this.type >=3) ||
-                this._parseNumber(array, 3, text, false)) === false) {
+                this._parseNumber(array, 2, text, this.type >= 3) ||
+                (parseSeconds && this._parseNumber(array, 3, text, strict && this.type >= 7))) === false) {
                 // success
                 const offsetSecs = MathUtil.safeZero(negative * (array[1] * 3600 + array[2] * 60 + array[3]));
                 return context.setParsedField(ChronoField.OFFSET_SECONDS, offsetSecs, position, array[0]);
