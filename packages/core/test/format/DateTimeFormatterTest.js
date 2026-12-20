@@ -44,6 +44,25 @@ describe('js-joda DateTimeFormatterTest', () => {
         });
     });
 
+    describe('appendOffset', () => {
+        it('leaves the following seconds field for the next parser', () => {
+            const date = OffsetDateTime.parse('2024-02-29T12:00:07+05:30');
+            for (const pattern of ["uuuu-MM-dd'T'HH:mmXXss", "uuuu-MM-dd'T'HH:mmXXX:ss"]) {
+                const formatter = DateTimeFormatter.ofPattern(pattern);
+                expect(OffsetDateTime.parse(formatter.format(date), formatter)).to.eql(date);
+            }
+        });
+
+        it('requires uppercase offset seconds only in strict mode', () => {
+            for (const [pattern, text] of [['+HHMMSS', '+0530'], ['+HH:MM:SS', '+05:30']]) {
+                const strict = new DateTimeFormatterBuilder().appendOffset(pattern, 'Z').toFormatter();
+                const lenient = new DateTimeFormatterBuilder().parseLenient().appendOffset(pattern, 'Z').toFormatter();
+                expect(() => strict.parse(text)).to.throw(DateTimeParseException);
+                expect(lenient.parse(text).query(TemporalQueries.offset())).to.eql(ZoneOffset.of('+05:30'));
+            }
+        });
+    });
+
     describe('ISO formatters', () => {
         const zonedDateTime = LocalDateTime.parse('2018-04-28T12:34').atZone(ZoneOffset.ofHours(2));
 
