@@ -10,6 +10,7 @@ import '../_init';
 import { ChronoField } from '../../src/temporal/ChronoField';
 import { DateTimeFormatterBuilder } from '../../src/format/DateTimeFormatterBuilder';
 import { DateTimeParseException, IllegalArgumentException } from '../../src/errors';
+import { Instant } from '../../src/Instant';
 import { LocalDate } from '../../src/LocalDate';
 import { LocalDateTime } from '../../src/LocalDateTime';
 import { LocalTime } from '../../src/LocalTime';
@@ -149,6 +150,22 @@ describe('js-joda DateTimeFormatterBuilderTest', () => {
                 .toFormatter(ResolverStyle.STRICT); // ResolverStyle.STRICT expects an Era for 'yyyy' otherwise i would fail to validate.
 
             expect(() => { LocalDate.parse('01.01.1970', f); }).not.to.throw();
+        });
+    });
+
+    describe('appendInstant(0)', () => {
+        it('should parse its whole-second output and reject fractions in strict mode', () => {
+            const f = builder.appendInstant(0).toFormatter();
+            const instant = Instant.parse('2024-02-29T23:59:59Z');
+            expect(Instant.from(f.parse(f.format(instant))).equals(instant)).to.be.true;
+            expect(Instant.from(f.parse('2024-03-01T05:29:59+05:30')).equals(instant)).to.be.true;
+            expect(() => f.parse('2024-02-29T23:59:59.0Z')).to.throw(DateTimeParseException);
+        });
+
+        it('should still accept fractions when parsing leniently', () => {
+            const f = builder.parseLenient().appendInstant(0).toFormatter();
+            const text = '2024-02-29T23:59:59.123456789Z';
+            expect(Instant.from(f.parse(text)).equals(Instant.parse(text))).to.be.true;
         });
     });
 
