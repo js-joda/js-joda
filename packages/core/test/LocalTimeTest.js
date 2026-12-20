@@ -10,6 +10,7 @@ import './_init';
 
 import { ChronoField } from '../src/temporal/ChronoField';
 import { ChronoUnit } from '../src/temporal/ChronoUnit';
+import { LocalDateTime } from '../src/LocalDateTime';
 import { LocalTime } from '../src/LocalTime';
 import { ZoneOffset } from '../src/ZoneOffset';
 import { OffsetTime } from '../src/OffsetTime';
@@ -298,6 +299,15 @@ describe('js-joda LocalTime', () => {
                 return 'Test Value';
             };
             expect(testTime.adjustInto(adjuster)).to.eql('Test Value');
+        });
+
+        it('should set the time of the temporal, like temporal.with(time)', () => {
+            const time = LocalTime.of(13, 30, 5, 123456789);
+            const dateTime = LocalDateTime.of(2024, 2, 29, 1, 2, 3);
+            expect(time.adjustInto(LocalTime.MIDNIGHT)).to.eql(time);
+            expect(time.adjustInto(dateTime)).to.eql(dateTime.with(time));
+            expect(time.adjustInto(dateTime.atOffset(ZoneOffset.UTC))).to.eql(dateTime.with(time).atOffset(ZoneOffset.UTC));
+            expect(time.adjustInto(dateTime.atZone(ZoneOffset.UTC))).to.eql(dateTime.with(time).atZone(ZoneOffset.UTC));
         });
     });
 

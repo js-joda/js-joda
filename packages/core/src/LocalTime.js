@@ -1016,7 +1016,7 @@ export class LocalTime extends Temporal /** implements Temporal, TemporalAdjuste
      * @throws {ArithmeticException} if numeric overflow occurs
      */
     adjustInto(temporal) {
-        return temporal.with(LocalTime.NANO_OF_DAY, this.toNanoOfDay());
+        return temporal.with(ChronoField.NANO_OF_DAY, this.toNanoOfDay());
     }
 
     /**
