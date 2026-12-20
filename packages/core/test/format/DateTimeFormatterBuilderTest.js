@@ -166,6 +166,23 @@ describe('js-joda DateTimeFormatterBuilderTest', () => {
         });
     });
 
+    describe('adjacent value parsing with a reduced year', () => {
+        it('should reserve the month and day after a two to four digit year', () => {
+            const f = builder.appendValueReduced(ChronoField.YEAR, 2, 4, 1980).appendPattern('MMdd').toFormatter();
+            const date = LocalDate.of(2024, 2, 29);
+            expect(f.format(date)).to.equal('240229');
+            expect(LocalDate.parse('240229', f).equals(date)).to.equal(true);
+            expect(LocalDate.parse('19151231', f).toString()).to.equal('1915-12-31');
+            expect(() => LocalDate.parse('11231', f)).to.throw(DateTimeParseException);
+        });
+
+        it('should allow a full year before the month and day in lenient mode', () => {
+            const f = builder.parseLenient().appendPattern('uuMMdd').toFormatter();
+            expect(LocalDate.parse('20240229', f).toString()).to.equal('2024-02-29');
+            expect(LocalDate.parse('240229', f).toString()).to.equal('2024-02-29');
+        });
+    });
+
     describe('adjacent value parsing with a fixed width fraction', () => {
         it('should parse a date-time with milliseconds and no separators', () => {
             const f = builder.appendPattern('uuuuMMddHHmmssSSS').toFormatter();
