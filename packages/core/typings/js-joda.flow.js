@@ -212,6 +212,7 @@ declare module "js-joda" {
         appendValue(): DateTimeFormatterBuilder;
         appendValueReduced(): DateTimeFormatterBuilder;
         appendZoneId(): DateTimeFormatterBuilder;
+        appendZoneRegionId(): DateTimeFormatterBuilder;
         optionalEnd(): DateTimeFormatterBuilder;
         optionalStart(): DateTimeFormatterBuilder;
         padNext(): DateTimeFormatterBuilder;

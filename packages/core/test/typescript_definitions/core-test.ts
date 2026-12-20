@@ -1002,6 +1002,11 @@ it('DateTimeFormatterBuilder', () => {
         .appendPattern("yyyy-MM-dd HH:mm:ss")
         .toFormatter();
     expectType<DateTimeFormatter>(formatter5);
+
+    const formatter6 = new DateTimeFormatterBuilder()
+        .appendZoneRegionId()
+        .toFormatter();
+    expectType<DateTimeFormatter>(formatter6);
 });
 
 it('Clock', () => {

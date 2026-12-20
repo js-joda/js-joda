@@ -15,6 +15,7 @@ import { ChronoLocalDate } from '../chrono/ChronoLocalDate';
 import { ChronoField } from '../temporal/ChronoField';
 import { IsoFields } from '../temporal/IsoFields';
 import { TemporalQueries } from '../temporal/TemporalQueries';
+import { createTemporalQuery } from '../temporal/TemporalQuery';
 
 import { DateTimeFormatter } from './DateTimeFormatter';
 import { DecimalStyle } from './DecimalStyle';
@@ -33,6 +34,15 @@ import { StringLiteralPrinterParser } from './parser/StringLiteralPrinterParser'
 import { ZoneIdPrinterParser } from './parser/ZoneIdPrinterParser';
 
 const MAX_WIDTH = 15; // can't parse all numbers with more then 15 digits in javascript
+
+/**
+ * Query for a time-zone that is region-only, so a {@link ZoneOffset} gives null.
+ * @private
+ */
+const QUERY_REGION_ONLY = createTemporalQuery('QUERY_REGION_ONLY', (temporal) => {
+    const zone = temporal.query(TemporalQueries.zoneId());
+    return (zone != null && (zone instanceof ZoneOffset) === false) ? zone : null;
+});
 
 export class DateTimeFormatterBuilder {
 
@@ -677,6 +687,32 @@ export class DateTimeFormatterBuilder {
       */
     appendZoneId() {
         this._appendInternal(new ZoneIdPrinterParser(TemporalQueries.zoneId(), 'ZoneId()'));
+        return this;
+    }
+
+    /**
+     * Appends the time-zone region ID, such as 'Europe/Paris', to the formatter,
+     * rejecting the zone ID if it is a {@link ZoneOffset}.
+     *
+     * This appends an instruction to print/parse the zone ID to the builder
+     * only if it is a region-based ID.
+     *
+     * During printing, the zone is obtained using a mechanism equivalent
+     * to querying the temporal with {@link TemporalQueries#zoneId}.
+     * If the zone is a {@link ZoneOffset} or it cannot be obtained then
+     * an exception is thrown unless the section of the formatter is optional.
+     * If the zone is not an offset, then the zone will be printed using
+     * the zone ID from {@link ZoneId#id}.
+     *
+     * During parsing, the zone is parsed in the same way as {@link appendZoneId}:
+     * the text must match a known zone or offset.
+     * Note that parsing accepts offsets, whereas printing will never produce one.
+     *
+     * @return {DateTimeFormatterBuilder} this, for chaining, not null
+     * @see #appendZoneId()
+     */
+    appendZoneRegionId() {
+        this._appendInternal(new ZoneIdPrinterParser(QUERY_REGION_ONLY, 'ZoneRegionId()'));
         return this;
     }
 

@@ -4,10 +4,12 @@
  * @license BSD-3-Clause (see LICENSE in the root directory of this source tree)
  */
 
+import { expect } from 'chai';
 import { assertEquals, dataProviderTest } from '../../testUtils';
 
 import '../../_init';
 
+import { DateTimeException } from '../../../src/errors';
 import { LocalDateTime } from '../../../src/LocalDateTime';
 import { ZoneId } from '../../../src/ZoneId';
 import { ZoneOffset } from '../../../src/ZoneOffset';
@@ -50,6 +52,23 @@ describe('org.threeten.bp.format.TestZoneIdParser', () => {
                 const output = builder.toFormatter().format(zdt);
                 assertEquals(output, expected);
             });
+        });
+
+        it('test_print_regionOnly', function () {
+            builder.appendZoneRegionId();
+            const f = builder.toFormatter();
+            assertEquals(f.format(DT_2012_06_30_12_30_40.atZone(ZoneId.of('UTC'))), 'UTC');
+            assertEquals(f.format(DT_2012_06_30_12_30_40.atZone(ZoneId.of('UTC+01:23'))), 'UTC+01:23');
+            expect(() => f.format(DT_2012_06_30_12_30_40.atZone(OFFSET_UTC))).to.throw(DateTimeException);
+            expect(() => f.format(DT_2012_06_30_12_30_40.atZone(OFFSET_P0123))).to.throw(DateTimeException);
+        });
+
+        it('test_print_regionOnly_optional', function () {
+            builder.appendLiteral('x').optionalStart().appendZoneRegionId();
+            const f = builder.toFormatter();
+            assertEquals(f.format(DT_2012_06_30_12_30_40.atZone(ZoneId.of('UTC'))), 'xUTC');
+            assertEquals(f.format(DT_2012_06_30_12_30_40.atZone(OFFSET_UTC)), 'x');
+            assertEquals(f.format(DT_2012_06_30_12_30_40.atZone(OFFSET_P0123)), 'x');
         });
 
     });

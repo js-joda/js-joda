@@ -2213,6 +2213,7 @@ export class DateTimeFormatterBuilder {
     appendValue(field: TemporalField, minWidth: number, maxWidth: number, signStyle: SignStyle): DateTimeFormatterBuilder;
     appendValueReduced(field: TemporalField, width: number, maxWidth: number, base: ChronoLocalDate | number): DateTimeFormatterBuilder;
     appendZoneId(): DateTimeFormatterBuilder;
+    appendZoneRegionId(): DateTimeFormatterBuilder;
     optionalEnd(): DateTimeFormatterBuilder;
     optionalStart(): DateTimeFormatterBuilder;
     padNext(): DateTimeFormatterBuilder;

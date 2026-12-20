@@ -667,8 +667,7 @@ export function _init() {
         .optionalStart()
         .appendLiteral('[')
         .parseCaseSensitive()
-        .appendZoneId()
-        // .appendZoneRegionId()
+        .appendZoneRegionId()
         .appendLiteral(']')
         .toFormatter(ResolverStyle.STRICT).withChronology(IsoChronology.INSTANCE);
 
