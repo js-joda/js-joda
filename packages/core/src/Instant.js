@@ -802,8 +802,8 @@ export class Instant extends Temporal {
         const end = Instant.from(endExclusive);
         if (unit instanceof ChronoUnit) {
             switch (unit) {
-                case ChronoUnit.NANOS: return this._nanosUntil(end);
-                case ChronoUnit.MICROS: return this._microsUntil(end);
+                case ChronoUnit.NANOS: return this._subsecondUnitsUntil(end, 1);
+                case ChronoUnit.MICROS: return this._subsecondUnitsUntil(end, 1000);
                 case ChronoUnit.MILLIS: return MathUtil.safeSubtract(end.toEpochMilli(), this.toEpochMilli());
                 case ChronoUnit.SECONDS: return this._secondsUntil(end);
                 case ChronoUnit.MINUTES: return MathUtil.intDiv(this._secondsUntil(end), LocalTime.SECONDS_PER_MINUTE);
@@ -819,10 +819,11 @@ export class Instant extends Temporal {
     /**
      *
      * @param {Temporal} end
+     * @param {number} nanosPerUnit
      * @returns {number}
      * @private
      */
-    _microsUntil(end) {
+    _subsecondUnitsUntil(end, nanosPerUnit) {
         let secsDiff = MathUtil.safeSubtract(end.epochSecond(), this.epochSecond());
         let nanosDiff = end.nano() - this.nano();
         if (secsDiff > 0 && nanosDiff < 0) {
@@ -832,20 +833,8 @@ export class Instant extends Temporal {
             secsDiff++;
             nanosDiff -= LocalTime.NANOS_PER_SECOND;
         }
-        const totalMicros = MathUtil.safeMultiply(secsDiff, 1000000);
-        return MathUtil.safeAdd(totalMicros, MathUtil.intDiv(nanosDiff, 1000));
-    }
-
-    /**
-     *
-     * @param {Temporal} end
-     * @returns {number}
-     * @private
-     */
-    _nanosUntil(end) {
-        const secsDiff = MathUtil.safeSubtract(end.epochSecond(), this.epochSecond());
-        const totalNanos = MathUtil.safeMultiply(secsDiff, LocalTime.NANOS_PER_SECOND);
-        return MathUtil.safeAdd(totalNanos, end.nano() - this.nano());
+        const wholeUnits = MathUtil.safeMultiply(secsDiff, LocalTime.NANOS_PER_SECOND / nanosPerUnit);
+        return MathUtil.safeAdd(wholeUnits, MathUtil.intDiv(nanosDiff, nanosPerUnit));
     }
 
     /**
