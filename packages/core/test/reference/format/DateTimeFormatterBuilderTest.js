@@ -581,6 +581,14 @@ describe('org.threeten.bp.format.TestDateTimeFormatterBuilder',() => {
             }).to.throw(IllegalArgumentException);
         });
 
+        it('reports the unpadded field position after a literal prefix', () => {
+            const formatter = builder.appendLiteral('day=').padNext(3).appendValue(DAY_OF_MONTH).toFormatter();
+            const pos = new ParsePosition(0);
+            formatter.parseUnresolved('day= 1x', pos);
+            assertEquals(pos.getErrorIndex(), 5);
+            assertEquals(pos.getIndex(), 0);
+        });
+
         it('test_padOptional', () => {
             builder.appendValue(ChronoField.MONTH_OF_YEAR).padNext(5).optionalStart().appendValue(ChronoField.DAY_OF_MONTH).optionalEnd().appendValue(ChronoField.DAY_OF_WEEK);
             const f = builder.toFormatter();
