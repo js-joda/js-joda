@@ -1929,6 +1929,13 @@ describe('org.threeten.bp.TestInstant', () => {
             }).to.throw(ArithmeticException);
         });
 
+        it('test_toEpochMilli_overflowFromFraction', () => {
+            const max = Instant.ofEpochMilli(MathUtil.MAX_SAFE_INTEGER);
+            assertEquals(max.plusNanos(999999).toEpochMilli(), MathUtil.MAX_SAFE_INTEGER);
+            const overflow = max.plusMillis(1);
+            expect(() => overflow.toEpochMilli()).to.throw(ArithmeticException);
+        });
+
         it('test_toEpochMilli_tooSmall', () => {
             expect(() => {
                 Instant.ofEpochSecond(MathUtil.intDiv(MathUtil.MIN_SAFE_INTEGER, 1000) - 1).toEpochMilli();
