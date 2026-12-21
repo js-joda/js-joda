@@ -3,6 +3,39 @@ Changelog
 
 ## Unreleased
 
+#### :bug: Bug Fix, Breaking Change
+* `core`
+    * [#870](https://github.com/js-joda/js-joda/pull/870) Strict parsing reads offset seconds only where the offset pattern allows them, as in java.time. This fixes round trips such as `uuuu-MM-dd'T'HH:mmXXss`: `2024-02-29T12:00+053007` could be printed but not parsed ([@Boulea7](https://github.com/Boulea7))
+        **Breaking:** patterns without seconds (`+HH` to `+HH:MM`, e.g. the pattern letters `Z`, `XX` and `xxxx`) no longer accept offset seconds in strict mode, so `+053045` with `Z` now throws. `+HHMMSS` and `+HH:MM:SS` now require the seconds. Use `parseLenient()` to keep the old behaviour. This deliberately differs from ThreeTen-Backport, which still has the old behaviour.
+    * [#864](https://github.com/js-joda/js-joda/pull/864) `DateTimeFormatter.ISO_ZONED_DATE_TIME` no longer prints an offset zone a second time in brackets, as in ThreeTen-Backport, java.time and `ZonedDateTime.toString()`. Adds `DateTimeFormatterBuilder.appendZoneRegionId()`, ported from ThreeTen-Backport ([@bardrop](https://github.com/bardrop))
+        **Breaking:** a `ZonedDateTime` with an offset zone prints `2018-04-28T12:34:00+02:00` instead of `2018-04-28T12:34:00+02:00[+02:00]`, and `…Z` instead of `…Z[Z]`. Region zones keep the brackets (`…Z[UTC]`), and the old form still parses.
+    * [#855](https://github.com/js-joda/js-joda/pull/855) `DateTimeFormatter.ISO_ORDINAL_DATE` prints the day-of-year with three digits, as ISO 8601, ThreeTen-Backport and java.time require ([@bardrop](https://github.com/bardrop))
+        **Breaking:** prints `2018-001` instead of `2018-1`. Parsing still accepts `2018-1`, `2018-40` and `2018-001`.
+    * [#859](https://github.com/js-joda/js-joda/pull/859) `ISO_ORDINAL_DATE`, `ISO_WEEK_DATE` and `BASIC_ISO_DATE` accept an optional offset, as in ThreeTen-Backport, e.g. `LocalDate.parse('2018-001Z', DateTimeFormatter.ISO_ORDINAL_DATE)`. `ISO_ORDINAL_DATE` and `BASIC_ISO_DATE` now parse case-insensitively ([@bardrop](https://github.com/bardrop))
+        **Breaking:** values that carry an offset now print it, e.g. a `ZonedDateTime` at `+02:00` prints `20180428+0200` instead of `20180428` with `BASIC_ISO_DATE`. Output for `LocalDate` is unchanged.
+
+#### :bug: Bug Fix
+* `core`
+    * [#851](https://github.com/js-joda/js-joda/pull/851) Parse patterns with a fixed-width fraction and no separators, such as `uuuuMMddHHmmssSSS`, as java.time does since JDK 9. They threw `number text exceeds length` before ([@bardrop](https://github.com/bardrop))
+    * [#867](https://github.com/js-joda/js-joda/pull/867) A reduced year (`appendValueReduced(YEAR, 2, 4, …)`, or `uu` with `parseLenient()`) leaves the digits of the fields that follow it, so `240229` and `20240229` both parse with `MMdd` ([@Darssal](https://github.com/Darssal))
+    * [#860](https://github.com/js-joda/js-joda/pull/860) Strict parsing enforces the minimum fraction width before an offset: `HH:mm:ss.SSSXXX` no longer accepts `12:00:00.12Z` ([@anlonely](https://github.com/anlonely))
+    * [#871](https://github.com/js-joda/js-joda/pull/871) A formatter built with `appendInstant(0)` can parse its own output. Strict parsing accepts whole seconds only, and lenient parsing accepts zero to nine fractional digits, as documented. Before, any parse threw `Maximum width must be from 1 to 9`; ThreeTen-Backport and java.time have the same bug ([@Boulea7](https://github.com/Boulea7))
+    * [#848](https://github.com/js-joda/js-joda/pull/848) Unescape every `''` in quoted pattern text, not only the first, e.g. `'it''s o''clock'` ([@chinmayajha](https://github.com/chinmayajha))
+    * [#847](https://github.com/js-joda/js-joda/pull/847) Adding `IsoFields.QUARTER_YEARS` gave wrong results for 256 or more quarters, e.g. `LocalDate.of(2000, 1, 1).plus(256, IsoFields.QUARTER_YEARS)` returned `2001-01-01` instead of `2064-01-01` (JDK-8033662) ([@simpleqt](https://github.com/simpleqt))
+    * [#862](https://github.com/js-joda/js-joda/pull/862) Adding 256 or more `ChronoUnit.HALF_DAYS` to a `LocalDateTime` gave a wrong date, e.g. `2024-01-01T18:30` plus 256 half-days returned January 2 instead of May 8 ([@malawadd](https://github.com/malawadd))
+    * [#869](https://github.com/js-joda/js-joda/pull/869) `Instant.until(…, ChronoUnit.MILLIS)` truncates toward zero and no longer overflows for instants far from 1970, as in java.time (JDK-8273369, JDK-8307466). Before, the result could be one millisecond too far from zero, e.g. `2` instead of `1` for a gap of 1.5 ms ([@bardrop](https://github.com/bardrop))
+    * [#863](https://github.com/js-joda/js-joda/pull/863) `Instant.until(…, ChronoUnit.NANOS)` no longer throws when the result is a safe integer but the intermediate value is not ([@ChinesePrince07](https://github.com/ChinesePrince07))
+    * [#865](https://github.com/js-joda/js-joda/pull/865) `Duration.toMillis()` and `toNanos()` no longer throw for negative durations close to `Number.MIN_SAFE_INTEGER`, e.g. `Duration.ofNanos(Number.MIN_SAFE_INTEGER).toNanos()`. Negative fractions still round down, as in ThreeTen-Backport ([@lkjsxc](https://github.com/lkjsxc))
+    * [#872](https://github.com/js-joda/js-joda/pull/872) `Instant.toEpochMilli()` throws an `ArithmeticException` instead of returning an unsafe integer when adding the fraction crosses `Number.MAX_SAFE_INTEGER`. Before, two instants a millisecond apart could return the same value ([@ssyunuss](https://github.com/ssyunuss))
+    * [#868](https://github.com/js-joda/js-joda/pull/868) `LocalTime.adjustInto()` threw for every temporal; it now sets the time, like `temporal.with(time)` ([@TheeCoderAhmed](https://github.com/TheeCoderAhmed))
+    * [#856](https://github.com/js-joda/js-joda/pull/856) `Year.range(ChronoField.YEAR_OF_ERA)` returns the range for the year's era, `1 - 999999` or `1 - 1000000`, as `YearMonth` and `LocalDate` already did ([@kevincommits](https://github.com/kevincommits))
+* `extra`
+    * [#849](https://github.com/js-joda/js-joda/pull/849) `Interval.isBefore()` and `LocalDateRange.isBefore()` return `false` for the end point of a range with an unbounded end, e.g. `Interval.of(Instant.EPOCH, Instant.MAX).isBefore(Instant.MAX)`, as in ThreeTen-Extra ([@chinmayajha](https://github.com/chinmayajha))
+
+#### :house: Dependency update
+* Other
+    * Bump dev dependencies cross-spawn to 7.1.2 ([#857](https://github.com/js-joda/js-joda/pull/857)) and terser to 5.51.4 ([#858](https://github.com/js-joda/js-joda/pull/858)); in the examples package lodash to 4.18.1 ([#850](https://github.com/js-joda/js-joda/pull/850)), esbuild to 0.28.1 ([#853](https://github.com/js-joda/js-joda/pull/853)) and moment to 2.31.0 ([#852](https://github.com/js-joda/js-joda/pull/852))
+
 ## 2026-10-31
 
 ### Versions
