@@ -1560,12 +1560,15 @@ class InstantPrinterParser  {
         // new context to avoid overwriting fields like year/month/day
         const newContext = context.copy();
         const minDigits = (this.fractionalDigits < 0 ? 0 : this.fractionalDigits);
-        const maxDigits = (this.fractionalDigits < 0 ? 9 : this.fractionalDigits);
-        const parser = new DateTimeFormatterBuilder()
+        const maxDigits = (this.fractionalDigits < 0 || !context.isStrict() ? 9 : this.fractionalDigits);
+        const builder = new DateTimeFormatterBuilder()
             .append(DateTimeFormatter.ISO_LOCAL_DATE).appendLiteral('T')
             .appendValue(ChronoField.HOUR_OF_DAY, 2).appendLiteral(':').appendValue(ChronoField.MINUTE_OF_HOUR, 2).appendLiteral(':')
-            .appendValue(ChronoField.SECOND_OF_MINUTE, 2).appendFraction(ChronoField.NANO_OF_SECOND, minDigits, maxDigits, true).appendOffsetId()
-            .toFormatter()._toPrinterParser(false);
+            .appendValue(ChronoField.SECOND_OF_MINUTE, 2);
+        if (maxDigits > 0) {
+            builder.appendFraction(ChronoField.NANO_OF_SECOND, minDigits, maxDigits, true);
+        }
+        const parser = builder.appendOffsetId().toFormatter()._toPrinterParser(false);
         const pos = parser.parse(newContext, text, position);
         if (pos < 0) {
             return pos;
