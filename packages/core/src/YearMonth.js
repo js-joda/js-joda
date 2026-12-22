@@ -972,7 +972,20 @@ export class YearMonth extends Temporal {
      * @return {String} a string representation of this year-month, not null
      */
     toString() {
-        return PARSER.format(this);
+        const yearValue = this._year;
+        const monthValue = this._month;
+        const absYear = Math.abs(yearValue);
+        let yearString;
+        if (absYear < 1000) {
+            if (yearValue < 0) {
+                yearString = `-${(`${yearValue - 10000}`).slice(-4)}`;
+            } else {
+                yearString = (`${yearValue + 10000}`).slice(-4);
+            }
+        } else {
+            yearString = `${yearValue}`;
+        }
+        return `${yearString}${monthValue < 10 ? '-0' : '-'}${monthValue}`;
     }
 
     /**
