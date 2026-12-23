@@ -217,6 +217,49 @@ describe('js-joda DateTimeFormatterTest', () => {
             it('ZonedDateTime at UTC', () => {
                 checkFormat(DateTimeFormatter.ISO_DATE_TIME, '2018-04-28T12:34:00Z', LocalDateTime.parse('2018-04-28T12:34').atZone(ZoneOffset.UTC));
             });
+            it('ZonedDateTime with a region zone', () => {
+                const localDateTime = LocalDateTime.parse('2018-04-28T12:34');
+                checkFormat(DateTimeFormatter.ISO_DATE_TIME, '2018-04-28T12:34:00Z[UTC]', localDateTime.atZone(ZoneId.of('UTC')));
+                checkFormat(DateTimeFormatter.ISO_DATE_TIME, '2018-04-28T12:34:00+02:00[UTC+02:00]', localDateTime.atZone(ZoneId.of('UTC+02:00')));
+            });
+            it('ZonedDateTime with the SYSTEM zone', () => {
+                // the default zone without @js-joda/timezone; ISO_OFFSET_DATE_TIME leaves the zone out
+                const dateTime = LocalDateTime.parse('2018-04-28T12:34').atZone(ZoneId.SYSTEM);
+                checkFormat(DateTimeFormatter.ISO_DATE_TIME, `${dateTime.format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)}[SYSTEM]`, dateTime);
+            });
+            it('OffsetDateTime', () => {
+                checkFormat(DateTimeFormatter.ISO_DATE_TIME, '2018-01-01T00:00:00-05:30:15', oddOffset);
+                checkFormat(DateTimeFormatter.ISO_DATE_TIME, '2018-01-01T00:00:00Z', utc);
+            });
+        });
+
+        describe('should parse with ISO_DATE_TIME', () => {
+            const f = DateTimeFormatter.ISO_DATE_TIME;
+
+            it('a date-time without a zone', () => {
+                expect(LocalDateTime.parse('2018-04-28T12:34:00', f).toString()).to.eql('2018-04-28T12:34');
+                expect(ZonedDateTime.parse('2018-04-28T12:34:00+02:00', f).toString()).to.eql('2018-04-28T12:34+02:00');
+                expect(ZonedDateTime.parse('2018-04-28T12:34:00Z', f).toString()).to.eql('2018-04-28T12:34Z');
+            });
+            it('a date-time with a zone', () => {
+                expect(ZonedDateTime.parse('2018-04-28T12:34:00Z[UTC]', f).toString()).to.eql('2018-04-28T12:34Z[UTC]');
+                expect(ZonedDateTime.parse('2018-04-28T12:34:00+02:00[UTC+02:00]', f).toString()).to.eql('2018-04-28T12:34+02:00[UTC+02:00]');
+                expect(OffsetDateTime.parse('2018-04-28T12:34:00+02:00[UTC+02:00]', f).toString()).to.eql('2018-04-28T12:34+02:00');
+                expect(LocalDateTime.parse('2018-04-28T12:34:00+02:00[UTC+02:00]', f).toString()).to.eql('2018-04-28T12:34');
+            });
+            it('its own output', () => {
+                for (const zone of [ZoneOffset.UTC, ZoneOffset.ofHours(2), ZoneId.of('UTC'), ZoneId.of('UTC+02:00'), ZoneId.SYSTEM]) {
+                    const dateTime = LocalDateTime.parse('2018-04-28T12:34').atZone(zone);
+                    expect(ZonedDateTime.parse(dateTime.format(f), f).equals(dateTime)).to.be.true;
+                }
+            });
+        });
+
+        it('should not parse a zone without an offset, an unknown zone or an incomplete zone with ISO_DATE_TIME', () => {
+            const f = DateTimeFormatter.ISO_DATE_TIME;
+            for (const text of ['2018-04-28T12:34:00[UTC]', '2018-04-28T12:34:00Z[Unknown]', '2018-04-28T12:34:00Z[utc]', '2018-04-28T12:34:00Z[UTC', '2018-04-28T12:34:00Z[]']) {
+                expect(() => ZonedDateTime.parse(text, f), text).to.throw(DateTimeParseException);
+            }
         });
 
         // TODO: RFC_1123_DATE_TIME

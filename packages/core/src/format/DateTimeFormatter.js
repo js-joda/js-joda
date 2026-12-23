@@ -734,7 +734,11 @@ export function _init() {
         .append(DateTimeFormatter.ISO_LOCAL_DATE_TIME)
         .optionalStart()
         .appendOffsetId()
-        .optionalEnd()
+        .optionalStart()
+        .appendLiteral('[')
+        .parseCaseSensitive()
+        .appendZoneRegionId()
+        .appendLiteral(']')
         .toFormatter(ResolverStyle.STRICT).withChronology(IsoChronology.INSTANCE);
 
     // TODO:
