@@ -136,6 +136,16 @@ describe('org.threeten.extra.TestOffsetDate', () => {
         [2, OffsetDate.of(2007, 6, 30, OFFSET_PONE), OffsetDate.of(2007, 8, 31, OFFSET_PONE), ChronoUnit.MONTHS]
     ];
 
+    const data_until_differentOffset = [
+        [0, OffsetDate.of(2000, 1, 1, ZoneOffset.UTC), OffsetDate.of(2000, 1, 1, ZoneOffset.ofHours(5)), ChronoUnit.DAYS],
+        [0, OffsetDate.of(2000, 1, 1, ZoneOffset.UTC), OffsetDate.of(2000, 1, 2, ZoneOffset.ofHours(5)), ChronoUnit.DAYS],
+        [1, OffsetDate.of(2000, 1, 1, ZoneOffset.UTC), OffsetDate.of(2000, 1, 2, ZoneOffset.ofHours(-5)), ChronoUnit.DAYS],
+        [0, OffsetDate.of(2000, 1, 2, ZoneOffset.UTC), OffsetDate.of(2000, 1, 1, ZoneOffset.ofHours(-5)), ChronoUnit.DAYS],
+        [-1, OffsetDate.of(2000, 1, 2, ZoneOffset.UTC), OffsetDate.of(2000, 1, 1, ZoneOffset.ofHours(5)), ChronoUnit.DAYS],
+        [0, OffsetDate.of(2000, 1, 1, ZoneOffset.UTC), OffsetDate.of(2000, 2, 1, ZoneOffset.ofHours(5)), ChronoUnit.MONTHS],
+        [0, OffsetDate.of(2000, 2, 1, ZoneOffset.UTC), OffsetDate.of(2000, 1, 1, ZoneOffset.ofHours(-5)), ChronoUnit.MONTHS]
+    ];
+
     const data_samplePlusWeeksSymmetry = [
         [OffsetDate.of(-1, 1, 1, OFFSET_PONE)],
         [OffsetDate.of(-1, 2, 28, OFFSET_PTWO)],
@@ -592,6 +602,14 @@ describe('org.threeten.extra.TestOffsetDate', () => {
             for (const [expected, od1, od2, unit] of data_until) {
                 assertEquals(expected, od1.until(od2, unit));
                 assertEquals(-expected, od2.until(od1, unit));
+            }
+        });
+
+        it('test_until_differentOffset', () => {
+            for (const [expected, od1, od2, unit] of data_until_differentOffset) {
+                assertEquals(expected, od1.until(od2, unit));
+                assertEquals(od1.atTime(LocalTime.MIDNIGHT).until(od2.atTime(LocalTime.MIDNIGHT), unit), od1.until(od2, unit));
+                assertEquals(od2.atTime(LocalTime.MIDNIGHT).until(od1.atTime(LocalTime.MIDNIGHT), unit), od2.until(od1, unit));
             }
         });
 
