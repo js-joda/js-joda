@@ -869,10 +869,26 @@ export class Duration extends TemporalAmount /*implements TemporalAmount, Compar
         if (multiplicand === 1) {
             return this;
         }
-        let secs = MathUtil.safeMultiply(this._seconds, multiplicand);
-        let nos = MathUtil.safeMultiply(this._nanos, multiplicand);
-        secs = secs + MathUtil.intDiv(nos, LocalTime.NANOS_PER_SECOND);
-        nos = MathUtil.intMod(nos, LocalTime.NANOS_PER_SECOND);
+        // Give both components the same sign, so that no partial product
+        // overflows while the result still fits.
+        let seconds = this._seconds;
+        let nanos = this._nanos;
+        if (seconds < 0 && nanos > 0) {
+            seconds += 1;
+            nanos -= LocalTime.NANOS_PER_SECOND;
+        }
+        // nanos * multiplicand can exceed MAX_SAFE_INTEGER, so the multiplicand
+        // is split into parts whose products with nanos are exact.
+        const low = multiplicand % LocalTime.NANOS_PER_SECOND;
+        const high = (multiplicand - low) / LocalTime.NANOS_PER_SECOND;
+        const lowUnits = low % 10000;
+        // in units of 10000 nanos, 100000 of them make a second
+        const scaled = nanos * ((low - lowUnits) / 10000);
+        const scaledRemainder = scaled % 100000;
+        let secs = MathUtil.safeMultiply(seconds, multiplicand);
+        secs = MathUtil.safeAdd(secs, MathUtil.safeZero(nanos * high));
+        secs = MathUtil.safeAdd(secs, MathUtil.safeZero((scaled - scaledRemainder) / 100000));
+        const nos = MathUtil.safeZero(scaledRemainder * 10000 + nanos * lowUnits);
         return Duration.ofSeconds(secs, nos);
     }
 
