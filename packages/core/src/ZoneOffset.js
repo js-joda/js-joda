@@ -300,6 +300,26 @@ export class ZoneOffset extends ZoneId {
     }
 
     /**
+     * Obtains an instance of {@link ZoneOffset} from a temporal object.
+     *
+     * The conversion uses {@link TemporalQueries#offset}, so the result for a {@link ZonedDateTime}
+     * is its offset and not its region-based zone.
+     *
+     * @param {!TemporalAccessor} temporal - the temporal object to convert, not null
+     * @returns {ZoneOffset} the zone-offset, not null
+     * @throws {DateTimeException} if unable to convert to a {@link ZoneOffset}
+     */
+    static from(temporal) {
+        requireNonNull(temporal, 'temporal');
+        const offset = temporal.query(TemporalQueries.offset());
+        if (offset == null) {
+            throw new DateTimeException(`Unable to obtain ZoneOffset from TemporalAccessor: ${
+                temporal}, type ${temporal.constructor != null ? temporal.constructor.name : ''}`);
+        }
+        return offset;
+    }
+
+    /**
      * Gets the associated time-zone rules.
      *
      * The rules will always return this offset when queried.

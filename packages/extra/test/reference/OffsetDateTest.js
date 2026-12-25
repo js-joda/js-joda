@@ -26,6 +26,7 @@ import {
     TemporalQueries,
     TemporalQuery,
     Year,
+    ZoneId,
     ZoneOffset,
 } from '@js-joda/core';
 
@@ -386,6 +387,11 @@ describe('org.threeten.extra.TestOffsetDate', () => {
         it('test_from_TemporalAccessor_ZDT', () => {
             const base = LocalDateTime.of(2007, 7, 15, 17, 30).atZone(OFFSET_PONE);
             assertEquals(TEST_2007_07_15_PONE, OffsetDate.from(base));
+        });
+
+        it('test_from_TemporalAccessor_ZDT_regionZone', () => {
+            const base = LocalDateTime.of(2007, 7, 15, 17, 30).atZone(ZoneId.of('UTC'));
+            assertEquals(OffsetDate.of(2007, 7, 15, ZoneOffset.UTC), OffsetDate.from(base));
         });
 
         it('test_from_TemporalAccessor_invalid_noDerive', () => {

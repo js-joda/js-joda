@@ -17,6 +17,7 @@ import { LocalDate } from '../../src/LocalDate';
 import { LocalDateTime } from '../../src/LocalDateTime';
 import { OffsetTime } from '../../src/OffsetTime';
 import { ZonedDateTime } from '../../src/ZonedDateTime';
+import { ZoneId } from '../../src/ZoneId';
 import { ZoneOffset } from '../../src/ZoneOffset';
 
 import { ChronoField } from '../../src/temporal/ChronoField';
@@ -370,6 +371,14 @@ describe('org.threeten.bp.TestZoneOffset', () => {
             assertEquals(ZoneOffset.from(OffsetTime.of(LocalTime.of(12, 30), ZoneOffset.ofHours(6))), ZoneOffset.ofHours(6));
             assertEquals(ZoneOffset.from(ZonedDateTime.of(LocalDateTime.of(LocalDate.of(2007, 7, 15),
                 LocalTime.of(17, 30)), ZoneOffset.ofHours(2))), ZoneOffset.ofHours(2));
+        });
+
+        it('test_factory_TemporalAccessor_regionZone', () => {
+            const ldt = LocalDateTime.of(2007, 7, 15, 17, 30);
+            assertEquals(ZoneOffset.from(ldt.atZone(ZoneId.of('UTC'))), ZoneOffset.UTC);
+
+            const systemZoned = ldt.atZone(ZoneId.SYSTEM);
+            assertEquals(ZoneOffset.from(systemZoned), systemZoned.offset());
         });
 
         it('test_factory_TemporalAccessor_invalid_noDerive', () => {

@@ -193,7 +193,6 @@ export function _init(){
     ZoneId.of = ZoneIdFactory.of;
     ZoneId.ofOffset = ZoneIdFactory.ofOffset;
     ZoneId.from = ZoneIdFactory.from;
-    ZoneOffset.from = ZoneIdFactory.from;
 
     // short cut
     ZoneId.SYSTEM = SYSTEM_DEFAULT_ZONE_ID_INSTANCE;
