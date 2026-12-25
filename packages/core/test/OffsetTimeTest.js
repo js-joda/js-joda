@@ -10,11 +10,13 @@ import { ChronoUnit } from '../src/temporal/ChronoUnit';
 import { DateTimeException,NullPointerException, UnsupportedTemporalTypeException } from '../src/errors';
 import { IsoFields } from '../src/temporal/IsoFields';
 import { LocalDate } from '../src/LocalDate';
+import { LocalDateTime } from '../src/LocalDateTime';
 import { LocalTime } from '../src/LocalTime';
 import { OffsetDateTime } from '../src/OffsetDateTime';
 import { OffsetTime } from '../src/OffsetTime';
 import { TemporalField } from '../src/js-joda';
 import { TemporalUnit } from '../src/temporal/TemporalUnit';
+import { ZoneId } from '../src/ZoneId';
 import { ZoneOffset } from '../src/ZoneOffset';
 
 import { createTemporalQuery } from '../src/temporal/TemporalQuery';
@@ -27,6 +29,11 @@ describe('js-joda OffsetTime', () => {
             const odt = OffsetDateTime.of(LocalDate.of(2008, 6, 30), LocalTime.of(11, 30), ZoneOffset.ofHours(1));
             const ot = OffsetTime.from(odt);
             expect(ot).to.eql(OffsetTime.parse('11:30+01:00'));
+        });
+
+        it('should use the offset of a ZonedDateTime with a region zone', () => {
+            const zdt = LocalDateTime.of(2008, 6, 30, 11, 30).atZone(ZoneId.of('UTC'));
+            expect(OffsetTime.from(zdt)).to.eql(OffsetTime.parse('11:30Z'));
         });
 
         it('should throw if illegal type given given', () => {
