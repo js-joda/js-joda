@@ -15,6 +15,7 @@ import { LocalDateTime } from '../src/LocalDateTime';
 import { LocalTime } from '../src/LocalTime';
 import { OffsetDateTime } from '../src/OffsetDateTime';
 import { TemporalField } from '../src/temporal/TemporalField';
+import { TemporalQueries } from '../src/temporal/TemporalQueries';
 import { TemporalUnit } from '../src/temporal/TemporalUnit';
 import { Temporal } from '../src/temporal/Temporal';
 import { ZonedDateTime } from '../src/ZonedDateTime';
@@ -145,6 +146,16 @@ describe('js-joda OffsetDateTime', () => {
 
         it('should support time-based ChronoField', () => {
             expect(odtNow.isSupported(ChronoField.HOUR_OF_DAY)).to.equal(true);
+        });
+
+        it('should support INSTANT_SECONDS and OFFSET_SECONDS', () => {
+            expect(odtNow.isSupported(ChronoField.INSTANT_SECONDS)).to.equal(true);
+            expect(odtNow.isSupported(ChronoField.OFFSET_SECONDS)).to.equal(true);
+        });
+
+        it('should let TemporalQueries.offset() find the offset', () => {
+            const odt = OffsetDateTime.parse('2024-06-15T10:30:15+02:00');
+            expect(TemporalQueries.offset().queryFrom(odt)).to.equal(ZoneOffset.ofHours(2));
         });
 
         it('should support date-based ChronoUnit', () => {
