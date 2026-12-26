@@ -309,6 +309,10 @@ class OffsetClock extends Clock {
     }
     
     millis() {
+        // Keep both fractions until the offset has been applied.
+        if (this._offset.nano() % 1000000 !== 0) {
+            return this.instant().toEpochMilli();
+        }
         return this._baseClock.millis() + this._offset.toMillis();
     }
     
