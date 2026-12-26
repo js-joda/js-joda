@@ -79,10 +79,25 @@ describe('Clock', () => {
         const offset = Clock.offset(base, duration);
                 
         it('is offset from base', () => {
-            expect(base.millis() === offset.millis() + duration.toMillis()); 
-            expect(offset.instant() === base.instant().plus(duration));
+            expect(offset.millis()).to.equal(base.millis() + duration.toMillis());
+            expect(offset.instant().equals(base.instant().plus(duration))).to.be.true;
         });
-        
+
+        it('carries fractional milliseconds into the next millisecond', () => {
+            const clock = Clock.fixed(Instant.ofEpochSecond(0, 900000), systemZone);
+            expect(Clock.offset(clock, Duration.ofNanos(100000)).millis()).to.equal(1);
+        });
+
+        it('stays in the same millisecond when subtracting a smaller fraction', () => {
+            const clock = Clock.fixed(Instant.ofEpochSecond(0, 900000), systemZone);
+            expect(Clock.offset(clock, Duration.ofNanos(-100000)).millis()).to.equal(0);
+        });
+
+        it('carries fractional milliseconds across the epoch', () => {
+            const clock = Clock.fixed(Instant.EPOCH.minusNanos(1), systemZone);
+            expect(Clock.offset(clock, Duration.ofNanos(1)).millis()).to.equal(0);
+        });
+
         it('equals', () => {
             const offset2 = Clock.offset(base, duration);            
             expect(offset.equals(offset2)); 
