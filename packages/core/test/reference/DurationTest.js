@@ -1854,6 +1854,16 @@ describe('org.threeten.bp.TestDuration', () => {
             expect(test).to.eql(Duration.ofSeconds(MIN_SAFE_INTEGER));
         });
 
+        it('multipliedBy_intermediateOverflow', () => {
+            // nanos * multiplicand exceeds MAX_SAFE_INTEGER, the result does not
+            expect(Duration.ofMillis(500).multipliedBy(20000000)).to.eql(Duration.ofSeconds(10000000));
+            expect(Duration.ofNanos(-1).multipliedBy(1000000000)).to.eql(Duration.ofSeconds(-1));
+            expect(Duration.ofSeconds(-4, 106377125).multipliedBy(-2187074279))
+                .to.eql(Duration.ofSeconds(8515642442, 38532125));
+            expect(Duration.ofSeconds(0, 999999999).multipliedBy(MAX_SAFE_INTEGER))
+                .to.eql(Duration.ofSeconds(9007199245733791, 745259009));
+        });
+
         it('multipliedBy_tooBig', () => {
             const t = Duration.ofSeconds(1, 1);
             expect(() => {
