@@ -69,7 +69,7 @@ export class PadPrinterParserDecorator {
         text = text.substring(0, endPos);
         const resultPos = this._printerParser.parse(context, text, pos);
         if (resultPos !== endPos && strict) {
-            return ~(position + pos);  // parse of decorated field didn't parse to the end
+            return ~pos;  // pos is already the absolute start of the unpadded field
         }
         return resultPos;
     }
