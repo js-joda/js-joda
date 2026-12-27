@@ -2,12 +2,12 @@
 name: review-prs
 description: Daily pull request review for js-joda - overview, labels, then PR by PR with executed comparisons.
 disable-model-invocation: true
-argument-hint: "[PR number...]"
+argument-hint: "[PR number... | changelog]"
 ---
 
 # Review PRs
 
-Work through the open js-joda pull requests with the maintainer. With PR numbers as arguments, skip to step 3 for those PRs.
+Work through the open js-joda pull requests with the maintainer. With PR numbers as arguments, skip to step 3 for those PRs. With the argument `changelog`, do only step 4.
 
 ## Rules for every step
 
@@ -91,14 +91,18 @@ Then the English draft of the review and the exact action, and ask for the go. I
 
 After the go, write the text to a file and post it with `gh pr review <n> --approve|--request-changes|--comment --body-file <file>`. If step 3 changed the classification, offer the label fix along with it.
 
-### 3.5 Changelog
-
-After an approval, draft the entry for `## Unreleased` in the root `CHANGELOG.md`, following the neighbouring entries: section by type, package, PR link, what was wrong and what happens now with an example, author link. For a change the maintainer calls breaking, add the **Breaking:** paragraph with old and new behaviour. If the PR already contains an entry, review that one instead.
-
-After the go, add it to the maintainer's checkout, provided that is on `main` and `CHANGELOG.md` has no uncommitted changes besides entries from this skill; otherwise ask where it should go. Leave it uncommitted and remind the maintainer in the wrap-up that it belongs to a PR that is still to be merged.
-
 Delete `<work>/pr-<n>` once the PR is decided. Keep `<work>/main` for the next one.
 
-## 4. Wrap up
+## 4. Changelog
 
-One table in German: PR, decision, what was posted, changelog entry, ready to merge, what is still open.
+An entry is written only once its PR is **merged into main and CI is green** there. The maintainer merges by hand, usually after this session, so this step mostly picks up PRs approved in earlier runs. Leave the changelog out of step 3.
+
+Run `scripts/missing-changelog.sh`. It lists the merged PRs since the last release that have no entry, with the "Build and test" result of each merge commit and of main. Where a merge commit has no run, or one cancelled by a later merge, the result of main counts. If CI is not green, report that instead of drafting.
+
+Draft entries for the PRs that matter to users of the packages; name the others (docs, tests, CI, tooling) as left out. Follow the neighbouring entries under `## Unreleased` in the root `CHANGELOG.md`: section by type, package, PR link, what was wrong and what happens now with an example, author link. For a PR labelled `breaking`, add the **Breaking:** paragraph with old and new behaviour.
+
+Show the drafts and ask for the go. Then add them to the maintainer's checkout, provided that is on an up-to-date `main` and `CHANGELOG.md` has no uncommitted changes; otherwise ask where they should go. Committing needs its own go.
+
+## 5. Wrap up
+
+One table in German: PR, decision, what was posted, ready to merge (CI state), what is still open.
