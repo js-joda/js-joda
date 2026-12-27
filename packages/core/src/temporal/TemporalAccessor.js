@@ -6,6 +6,7 @@
 
 import { UnsupportedTemporalTypeException } from '../errors';
 import { abstractMethodFail } from '../assert';
+import { installNumericConversionGuard } from '../numericConversionGuard';
 
 import { ChronoField } from './ChronoField';
 import { TemporalQueries } from './TemporalQueries';
@@ -133,3 +134,7 @@ export class TemporalAccessor {
         abstractMethodFail('isSupported');
     }
 }
+
+installNumericConversionGuard(TemporalAccessor.prototype, 'TemporalAccessor',
+    'To compare use the methods .equals() or .compareTo() or, depending on the type, ' +
+    '.isBefore() and .isAfter() (e.g. LocalDate) or .value() (e.g. Month).');

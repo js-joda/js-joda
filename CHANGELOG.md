@@ -3,6 +3,14 @@ Changelog
 
 ## Unreleased
 
+#### :boom: Breaking Change
+* `core`
+    * [#836](https://github.com/js-joda/js-joda/pull/836) Converting `Month`, `DayOfWeek`, `MonthDay` or any `ZoneId` (`ZoneOffset`, `ZoneRegion`, `ZoneId.systemDefault()`) to a number throws a `TypeError`, as it already does for `LocalDate`, `Duration` and others; fix of [#833](https://github.com/js-joda/js-joda/issues/833) ([@MatrixNeoKozak](https://github.com/MatrixNeoKozak))
+        **Breaking:** `<`, `>`, `<=`, `>=`, `-`, unary `+` and `Number(x)` now throw for these types. Before, they compared the `toString()` results, e.g. `Month.DECEMBER < Month.FEBRUARY` was `true`. Use `.equals()`, `.compareTo()`, `.isBefore()` and `.isAfter()`, `.value()` for enum-like types such as `Month`, or `.totalSeconds()` for a `ZoneOffset`. Conversion to a string, including `+` and `==` with a string, is unchanged.
+        `Quarter`, `DayOfMonth` and `DayOfYear` of `@js-joda/extra` and the region zones of `@js-joda/timezone` are covered too, but only together with this `core` release; their peer dependency range is unchanged.
+        A method that expects a number throws a `TypeError` instead of a `DateTimeException` or `ArithmeticException` when it gets one of these instances, e.g. `Month.of(Month.MARCH)` or `LocalDate.of(2020, 1, DayOfMonth.of(5))`. The error message for `Temporal` types now names `TemporalAccessor`, and the one for `TemporalAmount` no longer suggests `.isBefore()`.
+        TypeScript reports arithmetic such as `a - b` and comparisons with numbers or unrelated types at compile time, but not `<` or `>` between two values of the same class, `+x` or `Number(x)`.
+
 #### :bug: Bug Fix, Breaking Change
 * `core`
     * [#870](https://github.com/js-joda/js-joda/pull/870) Strict parsing reads offset seconds only where the offset pattern allows them, as in java.time. This fixes round trips such as `uuuu-MM-dd'T'HH:mmXXss`: `2024-02-29T12:00+053007` could be printed but not parsed ([@Boulea7](https://github.com/Boulea7))

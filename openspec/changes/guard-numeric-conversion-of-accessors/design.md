@@ -56,17 +56,17 @@ the same reason the `TemporalAmount` hint is corrected: today it suggests `.isBe
 
 - `TemporalAccessor`:
   > A conversion from TemporalAccessor to a number is not allowed. To compare use the methods
-  > .equals(), .compareTo(), .isBefore(), .isAfter() or one that is more suitable to your use case;
-  > enum-like types such as Month offer .value().
+  > .equals() or .compareTo() or, depending on the type, .isBefore() and .isAfter() (e.g. LocalDate)
+  > or .value() (e.g. Month).
 - `ZoneId`:
   > A conversion from ZoneId to a number is not allowed. To compare use the method .equals(); a
   > ZoneOffset can be ordered with .compareTo() or .totalSeconds().
 - `TemporalAmount`:
   > A conversion from TemporalAmount to a number is not allowed. To compare use the method .equals();
-  > a Duration can be ordered with .compareTo().
+  > a Duration can be ordered with .compareTo(), a Period has no ordering.
 
-Not every `TemporalAccessor` has every method listed (`Month` has no `.isBefore()`), so its hint stays
-phrased as a list of options. The exact text is not part of the spec beyond the method names (see
+Not every `TemporalAccessor` has every method listed (`Month` has no `.isBefore()`), so its hint says
+that they depend on the type. The exact text is not part of the spec beyond the method names (see
 spec). Using the subclass name (`this.constructor.name`) was rejected: the minified UMD build mangles
 class names.
 
