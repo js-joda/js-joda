@@ -253,6 +253,14 @@ describe('js-joda DateTimeFormatterTest', () => {
         });
     });
 
+    describe('resolving fractional seconds', () => {
+        it('should check the fraction against the milliseconds of the day', () => {
+            const f = DateTimeFormatter.ofPattern('HH:mm:ss.SSS A');
+            expect(LocalTime.parse('00:00:01.123 1123', f).toString()).to.equal('00:00:01.123');
+            expect(() => LocalTime.parse('00:00:01.123 1987', f)).to.throw(DateTimeParseException, /Conflict found/);
+        });
+    });
+
     describe('quotes in quoted pattern text', () => {
         it('should unescape every doubled quote', () => {
             const f = DateTimeFormatter.ofPattern("'it''s o''clock' HH");

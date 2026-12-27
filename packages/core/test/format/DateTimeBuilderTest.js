@@ -271,60 +271,33 @@ describe('js-joda DateTimeBuilderTest', () => {
                 assertEquals(builder.build(LocalDate.FROM), LocalDate.of(2016, 6, 4));
             });
             
-            it('should handle MILLI_OF_SECOND and MICRO_OF_SECOND', () => {
-                // only works, if HOUR/MINUTE/SECOND are also set
-                const builder = new DateTimeBuilder();
-                builder.chrono = IsoChronology.INSTANCE;
-                builder._addFieldValue(ChronoField.HOUR_OF_DAY, 0);
-                builder._addFieldValue(ChronoField.MINUTE_OF_HOUR, 0);
-                builder._addFieldValue(ChronoField.SECOND_OF_MINUTE, 0);
-                builder._addFieldValue(ChronoField.MILLI_OF_SECOND, 1);
-                builder._addFieldValue(ChronoField.MICRO_OF_SECOND, 1);
-                builder.resolve(ResolverStyle.SMART);
-                assertEquals(builder.build(LocalTime.FROM), LocalTime.of(0, 0, 0, 1001000));
-            });
-            
-            it('should handle MILLI_OF_SECOND and NANO_OF_SECOND (NANO overwrites MILLI)', () => {
-                // only works, if HOUR/MINUTE/SECOND are also set
-                // NANO overwrites MILLI, seems strange to me, but thats the way it's implemented
-                const builder = new DateTimeBuilder();
-                builder.chrono = IsoChronology.INSTANCE;
-                builder._addFieldValue(ChronoField.HOUR_OF_DAY, 0);
-                builder._addFieldValue(ChronoField.MINUTE_OF_HOUR, 0);
-                builder._addFieldValue(ChronoField.SECOND_OF_MINUTE, 0);
-                builder._addFieldValue(ChronoField.MILLI_OF_SECOND, 1);
-                builder._addFieldValue(ChronoField.NANO_OF_SECOND, 1);
-                builder.resolve(ResolverStyle.SMART);
-                assertEquals(builder.build(LocalTime.FROM), LocalTime.of(0, 0, 0, 1));
-            });
-            
-            it('should handle MICRO_OF_SECOND and NANO_OF_SECOND (NANO overwrites MICRO)', () => {
-                // only works, if HOUR/MINUTE/SECOND are also set
-                // NANO overwrites MICRO, seems strange to me, but thats the way it's implemented
-                const builder = new DateTimeBuilder();
-                builder.chrono = IsoChronology.INSTANCE;
-                builder._addFieldValue(ChronoField.HOUR_OF_DAY, 0);
-                builder._addFieldValue(ChronoField.MINUTE_OF_HOUR, 0);
-                builder._addFieldValue(ChronoField.SECOND_OF_MINUTE, 0);
-                builder._addFieldValue(ChronoField.MICRO_OF_SECOND, 1);
-                builder._addFieldValue(ChronoField.NANO_OF_SECOND, 1);
-                builder.resolve(ResolverStyle.SMART);
-                assertEquals(builder.build(LocalTime.FROM), LocalTime.of(0, 0, 0, 1));
-            });
-            
-            it('should handle MICRO_OF_SECOND and NANO_OF_SECOND (NANO overwrites MICRO)', () => {
-                // only works, if HOUR/MINUTE/SECOND are also set
-                // NANO overwrites MICRO, seems strange to me, but thats the way it's implemented
-                const builder = new DateTimeBuilder();
-                builder.chrono = IsoChronology.INSTANCE;
-                builder._addFieldValue(ChronoField.HOUR_OF_DAY, 0);
-                builder._addFieldValue(ChronoField.MINUTE_OF_HOUR, 0);
-                builder._addFieldValue(ChronoField.SECOND_OF_MINUTE, 0);
-                builder._addFieldValue(ChronoField.MICRO_OF_SECOND, 1);
-                builder._addFieldValue(ChronoField.NANO_OF_SECOND, 1);
-                builder.resolve(ResolverStyle.SMART);
-                assertEquals(builder.build(LocalTime.FROM), LocalTime.of(0, 0, 0, 1));
-            });
+            const fractionalFields = [
+                [ChronoField.MILLI_OF_SECOND, 123, ChronoField.MICRO_OF_SECOND, 123456, 123456000],
+                [ChronoField.MILLI_OF_SECOND, 123, ChronoField.NANO_OF_SECOND, 123456789, 123456789],
+                [ChronoField.MICRO_OF_SECOND, 123456, ChronoField.NANO_OF_SECOND, 123456789, 123456789],
+            ];
+
+            for (const [coarse, value, fine, preciseValue, nanos] of fractionalFields) {
+                const resolveTime = (coarseValue) => {
+                    const builder = new DateTimeBuilder();
+                    builder.chrono = IsoChronology.INSTANCE;
+                    builder._addFieldValue(ChronoField.HOUR_OF_DAY, 0);
+                    builder._addFieldValue(ChronoField.MINUTE_OF_HOUR, 0);
+                    builder._addFieldValue(ChronoField.SECOND_OF_MINUTE, 0);
+                    builder._addFieldValue(coarse, coarseValue);
+                    builder._addFieldValue(fine, preciseValue);
+                    builder.resolve(ResolverStyle.SMART);
+                    return builder.build(LocalTime.FROM);
+                };
+
+                it(`should keep the precision of ${fine} when it agrees with ${coarse}`, () => {
+                    assertEquals(LocalTime.of(0, 0, 0, nanos), resolveTime(value));
+                });
+
+                it(`should reject conflicting ${coarse} and ${fine}`, () => {
+                    expect(() => resolveTime(value + 1)).to.throw(DateTimeException, /Conflict found/);
+                });
+            }
             
             const data_times = [
                 [ChronoField.HOUR_OF_DAY, 0, ChronoField.MINUTE_OF_HOUR, 0, ChronoField.SECOND_OF_MINUTE, 0, ChronoField.NANO_OF_SECOND, 0, LocalTime.FROM, LocalTime.of(0, 0, 0, 0)],
