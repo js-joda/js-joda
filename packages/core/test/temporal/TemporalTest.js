@@ -119,7 +119,7 @@ describe('js-joda Temporal', () => {
     });
 
     describe('coercing to primitive', () => {
-        const itNotInEs5 = typeof Symbol === 'undefined' ? it.skip : it;
+        const itNotInEs5 = typeof Symbol === 'undefined' || !Symbol.toPrimitive ? it.skip : it;
 
         itNotInEs5('should throw when using Number', () => {
             expect(() => Number(new BasicYearMock(1))).to.throw(TypeError);

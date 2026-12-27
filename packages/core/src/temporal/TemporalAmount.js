@@ -167,4 +167,5 @@ export class TemporalAmount {
 }
 
 installNumericConversionGuard(TemporalAmount.prototype, 'TemporalAmount',
-    'To compare use the method .equals(); a Duration can be ordered with .compareTo().');
+    'To compare use the method .equals(); a Duration can be ordered with .compareTo(), ' +
+    'a Period has no ordering.');

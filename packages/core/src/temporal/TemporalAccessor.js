@@ -136,5 +136,5 @@ export class TemporalAccessor {
 }
 
 installNumericConversionGuard(TemporalAccessor.prototype, 'TemporalAccessor',
-    'To compare use the methods .equals(), .compareTo(), .isBefore(), .isAfter() ' +
-    'or one that is more suitable to your use case; enum-like types such as Month offer .value().');
+    'To compare use the methods .equals() or .compareTo() or, depending on the type, ' +
+    '.isBefore() and .isAfter() (e.g. LocalDate) or .value() (e.g. Month).');

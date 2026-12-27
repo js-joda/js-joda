@@ -3,6 +3,14 @@ Changelog
 
 ## Unreleased
 
+#### :boom: Breaking Change
+* `core`
+    * [#836](https://github.com/js-joda/js-joda/pull/836) Converting `Month`, `DayOfWeek`, `MonthDay` or any `ZoneId` (`ZoneOffset`, `ZoneRegion`, `ZoneId.systemDefault()`) to a number throws a `TypeError`, as it already does for `LocalDate`, `Duration` and others; fix of [#833](https://github.com/js-joda/js-joda/issues/833) ([@MatrixNeoKozak](https://github.com/MatrixNeoKozak))
+        **Breaking:** `<`, `>`, `<=`, `>=`, `-`, unary `+` and `Number(x)` now throw for these types. Before, they compared the `toString()` results, e.g. `Month.DECEMBER < Month.FEBRUARY` was `true`. Use `.equals()`, `.compareTo()`, `.isBefore()` and `.isAfter()`, `.value()` for enum-like types such as `Month`, or `.totalSeconds()` for a `ZoneOffset`. Conversion to a string, including `+` and `==` with a string, is unchanged.
+        `Quarter`, `DayOfMonth` and `DayOfYear` of `@js-joda/extra` and the region zones of `@js-joda/timezone` are covered too, but only together with this `core` release; their peer dependency range is unchanged.
+        A method that expects a number throws a `TypeError` instead of a `DateTimeException` or `ArithmeticException` when it gets one of these instances, e.g. `Month.of(Month.MARCH)` or `LocalDate.of(2020, 1, DayOfMonth.of(5))`. The error message for `Temporal` types now names `TemporalAccessor`, and the one for `TemporalAmount` no longer suggests `.isBefore()`.
+        TypeScript reports arithmetic such as `a - b` and comparisons with numbers or unrelated types at compile time, but not `<` or `>` between two values of the same class, `+x` or `Number(x)`.
+
 #### :bug: Bug Fix, Breaking Change
 * `core`
     * [#870](https://github.com/js-joda/js-joda/pull/870) Strict parsing reads offset seconds only where the offset pattern allows them, as in java.time. This fixes round trips such as `uuuu-MM-dd'T'HH:mmXXss`: `2024-02-29T12:00+053007` could be printed but not parsed ([@Boulea7](https://github.com/Boulea7))
@@ -85,10 +93,6 @@ Changelog
 - @js-joda/locale_* prebuilt locale packages (@6.0.0)
 
 #### :boom: Breaking Change
-* `core`
-    * [#836](https://github.com/js-joda/js-joda/pull/836) Guard the numeric conversion of date-time and zone types, fix of [#833](https://github.com/js-joda/js-joda/issues/833): move the `Symbol.toPrimitive` guard from `Temporal` to `TemporalAccessor` and add it to `ZoneId`, next to `TemporalAmount` ([@MatrixNeoKozak](https://github.com/MatrixNeoKozak))
-        Newly guarded are `Month`, `DayOfWeek` and `MonthDay`, `Quarter`, `DayOfMonth` and `DayOfYear` of `@js-joda/extra` (covered with this core release), and `ZoneId` with `ZoneOffset`, `ZoneRegion` and `ZoneId.systemDefault()`. Converting them to a number with `<`, `>`, `<=`, `>=`, `-`, unary `+` or `Number(x)` now throws a `TypeError`; use `.compareTo()`, `.isBefore()`, `.isAfter()` or `.equals()` to compare, and `.value()` for the enum-like types. A `ZoneOffset` can be ordered with `.compareTo()` or `.totalSeconds()`; string conversion, template literals, `+` with a string and `==` with a string are unchanged.
-        The error message of `Temporal` types now names `TemporalAccessor` instead of `Temporal`, and the `TemporalAmount` message no longer suggests `.isBefore()`, which neither `Duration` nor `Period` has. Any API that converts a numeric argument to a number throws the guard's `TypeError` when passed one of these instances, e.g. `Month.of(Month.MARCH)` or `LocalDate.of(2020, 1, DayOfMonth.of(5))`, instead of today's `DateTimeException` or `ArithmeticException`; `Quarter.of(Quarter.Q1)` keeps throwing a `DateTimeException`. TypeScript already rejects arithmetic and comparisons with numbers or unrelated types at compile time, but not `<`/`>` between two values of the same class.
 * `locale`
     * [#830](https://github.com/js-joda/js-joda/pull/830) Print the standard or daylight saving name of a time-zone with the `z` and `zzzz` patterns, as in java.time; port of [ThreeTen/threetenbp@456f648](https://github.com/ThreeTen/threetenbp/commit/456f648b4) ([@pithu](https://github.com/pithu))
         This changes the output of existing patterns, e.g. `Europe/Berlin` in January prints `Central European Standard Time` instead of `Central European Time`, and `America/New_York` prints `EST` instead of `ET`.

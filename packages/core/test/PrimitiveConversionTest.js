@@ -12,6 +12,7 @@ import { Duration } from '../src/Duration';
 import { LocalDate } from '../src/LocalDate';
 import { Month } from '../src/Month';
 import { MonthDay } from '../src/MonthDay';
+import { Period } from '../src/Period';
 import { ZoneId } from '../src/ZoneId';
 import { ZoneOffset } from '../src/ZoneOffset';
 
@@ -27,6 +28,7 @@ describe('coercing to primitive', () => {
         ['ZoneId.systemDefault()', ZoneId.systemDefault()],
         ['LocalDate', LocalDate.of(2020, 1, 1)],
         ['Duration', Duration.ofHours(1)],
+        ['Period', Period.ofDays(1)],
     ];
 
     function catchMessage(fn) {
@@ -101,6 +103,8 @@ describe('coercing to primitive', () => {
             expect(message).to.include('A conversion from TemporalAccessor to a number is not allowed');
             expect(message).to.include('.compareTo()');
             expect(message).to.include('.equals()');
+            expect(message).to.include('.isBefore()');
+            expect(message).to.include('.isAfter()');
             expect(message).to.include('.value()');
         });
 
@@ -117,6 +121,7 @@ describe('coercing to primitive', () => {
         itNotInEs5('should name the alternatives of a TemporalAmount', () => {
             const message = catchMessage(() => Number(Duration.ofHours(1)));
 
+            expect(message).to.include('a Period has no ordering');
             expect(message).to.include('A conversion from TemporalAmount to a number is not allowed');
             expect(message).to.include('.equals()');
             expect(message).to.include('.compareTo()');
