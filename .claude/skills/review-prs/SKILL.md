@@ -22,7 +22,7 @@ Run `scripts/overview.sh` (in this skill's directory). If `mergeable` is `UNKNOW
 
 | PR | Age | Author | Summary | Your action? | Type | Breaking? | Labels now |
 
-- **Your action?** *Yes*: not reviewed by the maintainer yet, or the author was active after the maintainer's last review or comment. *Waiting for author*: the maintainer spoke last. *No*: draft. Add conflicts and failed or missing CI, since fork PRs may need their workflow approved.
+- **Your action?** *Yes*: not reviewed by the maintainer yet, even if they have commented, or the author was active after the maintainer's last review or comment. *Waiting for author*: reviewed, and the maintainer spoke last. *No*: draft. Add conflicts and failed or missing CI, since fork PRs may need their workflow approved.
 - **Type**: *bug* when behaviour deviates from ThreeTen-Backport (ThreeTen-Extra for `extra`), java.time or the documentation; *enhancement* when it adds something; *dependencies*; otherwise *unclear*, with the question that would settle it.
 - **Breaking?** The maintainer decides; propose *candidate* or *no*, with the affected call and the reason.
   - *Candidate*: input that was accepted is now rejected, e.g. because parsing got stricter; output changes away from Java; a public signature or typing changes incompatibly.
