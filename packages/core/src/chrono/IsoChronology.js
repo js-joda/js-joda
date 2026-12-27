@@ -131,44 +131,33 @@ export class IsoChronology extends Enum{
                         return LocalDate.of(y, moy, dom);
                     }
                 }
-                /*
-                if (fieldValues.containsKey(ALIGNED_WEEK_OF_MONTH)) {
-                    if (fieldValues.containsKey(ALIGNED_DAY_OF_WEEK_IN_MONTH)) {
-                        int y = ChronoField.YEAR.checkValidIntValue(fieldValues.remove(ChronoField.YEAR));
-                        if (resolverStyle == ResolverStyle.LENIENT) {
-                            long months = Jdk8Methods.safeSubtract(fieldValues.remove(ChronoField.MONTH_OF_YEAR), 1);
-                            long weeks = Jdk8Methods.safeSubtract(fieldValues.remove(ALIGNED_WEEK_OF_MONTH), 1);
-                            long days = Jdk8Methods.safeSubtract(fieldValues.remove(ALIGNED_DAY_OF_WEEK_IN_MONTH), 1);
-                            return LocalDate.of(y, 1, 1).plusMonths(months).plusWeeks(weeks).plusDays(days);
+                if (fieldValues.containsKey(ChronoField.ALIGNED_WEEK_OF_MONTH)) {
+                    const dayField = fieldValues.containsKey(ChronoField.ALIGNED_DAY_OF_WEEK_IN_MONTH)
+                        ? ChronoField.ALIGNED_DAY_OF_WEEK_IN_MONTH : ChronoField.DAY_OF_WEEK;
+                    if (fieldValues.containsKey(dayField)) {
+                        const year = ChronoField.YEAR.checkValidIntValue(fieldValues.remove(ChronoField.YEAR));
+                        const month = fieldValues.remove(ChronoField.MONTH_OF_YEAR);
+                        const week = fieldValues.remove(ChronoField.ALIGNED_WEEK_OF_MONTH);
+                        const day = fieldValues.remove(dayField);
+                        if (resolverStyle === ResolverStyle.LENIENT) {
+                            return LocalDate.of(year, 1, 1)
+                                .plusMonths(MathUtil.safeSubtract(month, 1))
+                                .plusWeeks(MathUtil.safeSubtract(week, 1))
+                                .plusDays(MathUtil.safeSubtract(day, 1));
                         }
-                        int moy = ChronoField.MONTH_OF_YEAR.checkValidIntValue(fieldValues.remove(ChronoField.MONTH_OF_YEAR));
-                        int aw = ALIGNED_WEEK_OF_MONTH.checkValidIntValue(fieldValues.remove(ALIGNED_WEEK_OF_MONTH));
-                        int ad = ALIGNED_DAY_OF_WEEK_IN_MONTH.checkValidIntValue(fieldValues.remove(ALIGNED_DAY_OF_WEEK_IN_MONTH));
-                        LocalDate date = LocalDate.of(y, moy, 1).plusDays((aw - 1) * 7 + (ad - 1));
-                        if (resolverStyle == ResolverStyle.STRICT && date.get(ChronoField.MONTH_OF_YEAR) != moy) {
-                            throw new DateTimeException("Strict mode rejected date parsed to a different month");
-                        }
-                        return date;
-                    }
-                    if (fieldValues.containsKey(DAY_OF_WEEK)) {
-                        int y = ChronoField.YEAR.checkValidIntValue(fieldValues.remove(ChronoField.YEAR));
-                        if (resolverStyle == ResolverStyle.LENIENT) {
-                            long months = Jdk8Methods.safeSubtract(fieldValues.remove(ChronoField.MONTH_OF_YEAR), 1);
-                            long weeks = Jdk8Methods.safeSubtract(fieldValues.remove(ALIGNED_WEEK_OF_MONTH), 1);
-                            long days = Jdk8Methods.safeSubtract(fieldValues.remove(DAY_OF_WEEK), 1);
-                            return LocalDate.of(y, 1, 1).plusMonths(months).plusWeeks(weeks).plusDays(days);
-                        }
-                        int moy = ChronoField.MONTH_OF_YEAR.checkValidIntValue(fieldValues.remove(ChronoField.MONTH_OF_YEAR));
-                        int aw = ALIGNED_WEEK_OF_MONTH.checkValidIntValue(fieldValues.remove(ALIGNED_WEEK_OF_MONTH));
-                        int dow = DAY_OF_WEEK.checkValidIntValue(fieldValues.remove(DAY_OF_WEEK));
-                        LocalDate date = LocalDate.of(y, moy, 1).plusWeeks(aw - 1).with(nextOrSame(DayOfWeek.of(dow)));
-                        if (resolverStyle == ResolverStyle.STRICT && date.get(ChronoField.MONTH_OF_YEAR) != moy) {
-                            throw new DateTimeException("Strict mode rejected date parsed to a different month");
+                        ChronoField.MONTH_OF_YEAR.checkValidIntValue(month);
+                        ChronoField.ALIGNED_WEEK_OF_MONTH.checkValidIntValue(week);
+                        dayField.checkValidIntValue(day);
+                        const start = LocalDate.of(year, month, 1).plusWeeks(week - 1);
+                        const date = dayField === ChronoField.ALIGNED_DAY_OF_WEEK_IN_MONTH
+                            ? start.plusDays(day - 1)
+                            : start.with(TemporalAdjusters.nextOrSame(DayOfWeek.of(day)));
+                        if (resolverStyle === ResolverStyle.STRICT && date.monthValue() !== month) {
+                            throw new DateTimeException('Strict mode rejected date parsed to a different month');
                         }
                         return date;
                     }
                 }
-*/
             }
             if (fieldValues.containsKey(ChronoField.DAY_OF_YEAR)) {
                 const y = ChronoField.YEAR.checkValidIntValue(fieldValues.remove(ChronoField.YEAR));

@@ -44,6 +44,43 @@ describe('js-joda DateTimeFormatterTest', () => {
         });
     });
 
+    describe('aligned week of month', () => {
+        function formatter(dayField, style) {
+            return new DateTimeFormatterBuilder()
+                .appendPattern('uuuu-MM-')
+                .appendValue(ChronoField.ALIGNED_WEEK_OF_MONTH)
+                .appendLiteral('-')
+                .appendValue(dayField)
+                .toFormatter(style);
+        }
+
+        it('round-trips a leap day with either an aligned day or an ISO weekday', () => {
+            const date = LocalDate.of(2024, 2, 29);
+            for (const dayField of [ChronoField.ALIGNED_DAY_OF_WEEK_IN_MONTH, ChronoField.DAY_OF_WEEK]) {
+                const fmt = formatter(dayField, ResolverStyle.STRICT);
+                expect(LocalDate.parse(date.format(fmt), fmt)).to.eql(date);
+            }
+        });
+
+        it('finds the requested weekday starting from the first day of the aligned week', () => {
+            const fmt = formatter(ChronoField.DAY_OF_WEEK, ResolverStyle.STRICT);
+            expect(LocalDate.parse('2023-01-1-1', fmt)).to.eql(LocalDate.of(2023, 1, 2));
+            expect(() => LocalDate.parse('2023-01-1-8', fmt)).to.throw(DateTimeParseException);
+        });
+
+        it('allows a fifth week to spill into March only outside strict mode', () => {
+            const fmt = formatter(ChronoField.ALIGNED_DAY_OF_WEEK_IN_MONTH, ResolverStyle.SMART);
+            expect(LocalDate.parse('2023-02-5-1', fmt)).to.eql(LocalDate.of(2023, 3, 1));
+            expect(() => LocalDate.parse('2023-02-5-1', fmt.withResolverStyle(ResolverStyle.STRICT))).to.throw(DateTimeParseException);
+            expect(() => LocalDate.parse('2023-02-6-1', fmt)).to.throw(DateTimeParseException);
+        });
+
+        it('normalizes out-of-range fields in lenient mode', () => {
+            const fmt = formatter(ChronoField.ALIGNED_DAY_OF_WEEK_IN_MONTH, ResolverStyle.LENIENT);
+            expect(LocalDate.parse('2024-13-6-8', fmt)).to.eql(LocalDate.of(2025, 2, 12));
+        });
+    });
+
     describe('appendOffset', () => {
         it('leaves the following seconds field for the next parser', () => {
             const date = OffsetDateTime.parse('2024-02-29T12:00:07+05:30');
