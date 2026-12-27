@@ -736,9 +736,13 @@ describe('org.threeten.bp.TestPeriod', () => {
         assertPeriod(Period.ofYears(Integer.MAX_VALUE).negated(), -Integer.MAX_VALUE, 0, 0);
     });
 
-    it('test_negated_overflow', () => {
+    it('test_negated_min_safe_integer', () => {
+        assertPeriod(Period.ofYears(MathUtil.MIN_SAFE_INTEGER).negated(), MathUtil.MAX_SAFE_INTEGER, 0, 0);
+    });
+
+    it('test_multipliedBy_overflow', () => {
         expect(() => {
-            Period.ofYears(MathUtil.MIN_SAFE_INTEGER).negated();
+            Period.ofYears(MathUtil.MIN_SAFE_INTEGER).multipliedBy(2);
         }).to.throw(ArithmeticException);
     });
 

@@ -144,7 +144,9 @@ describe('MathUtil', () => {
         });
 
         it('safeMultiply', function () {
-            // TODO add tests
+            expect(MathUtil.safeMultiply(MIN_SAFE_INTEGER, -1)).to.eql(MAX_SAFE_INTEGER);
+            expect(MathUtil.safeMultiply(-1, MIN_SAFE_INTEGER)).to.eql(MAX_SAFE_INTEGER);
+            expect(() => MathUtil.safeMultiply(MIN_SAFE_INTEGER, -2)).to.throw(ArithmeticException);
         });
 
     });

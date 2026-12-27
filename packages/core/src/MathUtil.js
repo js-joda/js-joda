@@ -131,7 +131,7 @@ export class MathUtil {
             return 0;
         }
         const r = MathUtil.safeToInt(x * y);
-        if (r / y !== x || (x === MIN_SAFE_INTEGER && y === -1) || (y === MIN_SAFE_INTEGER && x === -1)) {
+        if (r / y !== x) {
             throw new ArithmeticException(`Multiplication overflows: ${x} * ${y}`);
         }
         return r;
