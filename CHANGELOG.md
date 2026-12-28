@@ -21,6 +21,8 @@ Changelog
         **Breaking:** prints `2018-001` instead of `2018-1`. Parsing still accepts `2018-1`, `2018-40` and `2018-001`.
     * [#859](https://github.com/js-joda/js-joda/pull/859) `ISO_ORDINAL_DATE`, `ISO_WEEK_DATE` and `BASIC_ISO_DATE` accept an optional offset, as in ThreeTen-Backport, e.g. `LocalDate.parse('2018-001Z', DateTimeFormatter.ISO_ORDINAL_DATE)`. `ISO_ORDINAL_DATE` and `BASIC_ISO_DATE` now parse case-insensitively ([@bardrop](https://github.com/bardrop))
         **Breaking:** values that carry an offset now print it, e.g. a `ZonedDateTime` at `+02:00` prints `20180428+0200` instead of `20180428` with `BASIC_ISO_DATE`. Output for `LocalDate` is unchanged.
+    * [#881](https://github.com/js-joda/js-joda/pull/881) `DateTimeFormatter.ISO_DATE_TIME` prints and parses the region zone of a `ZonedDateTime`, as documented and as in ThreeTen-Backport and java.time, so a round trip no longer loses the zone ([@mislam09](https://github.com/mislam09))
+        **Breaking:** a `ZonedDateTime` with a region zone prints `2018-04-28T12:34:00+02:00[Europe/Berlin]` instead of `2018-04-28T12:34:00+02:00`, and text with a `[zone]` section now parses instead of throwing (`unparsed text found at index 25`). Offset zones, `OffsetDateTime` and `LocalDateTime` are unchanged, and `ISO_OFFSET_DATE_TIME` still omits the zone.
 
 #### :bug: Bug Fix
 * `core`
@@ -39,8 +41,11 @@ Changelog
     * [#856](https://github.com/js-joda/js-joda/pull/856) `Year.range(ChronoField.YEAR_OF_ERA)` returns the range for the year's era, `1 - 999999` or `1 - 1000000`, as `YearMonth` and `LocalDate` already did ([@kevincommits](https://github.com/kevincommits))
     * [#861](https://github.com/js-joda/js-joda/pull/861) `Duration.negated()`, `Duration.abs()` and `Period.negated()` no longer throw for `Number.MIN_SAFE_INTEGER`, e.g. `Duration.ofSeconds(Number.MIN_SAFE_INTEGER).negated()`. The result is `Number.MAX_SAFE_INTEGER`, which is a safe integer ([@wissaaamm](https://github.com/wissaaamm))
     * [#873](https://github.com/js-joda/js-joda/pull/873) Parse errors in a padded field (`padNext()`) report the right index. Before, the text in front of the field was counted twice, e.g. index 17 instead of 9 for `2024-02- 1x`; ThreeTen-Backport and java.time have the same bug ([@imshah-id](https://github.com/imshah-id))
+    * [#876](https://github.com/js-joda/js-joda/pull/876) `Duration.multipliedBy()` no longer throws `ArithmeticException` when an intermediate product exceeds `Number.MAX_SAFE_INTEGER` but the result fits, as in ThreeTen-Backport and java.time; `Duration.ofMillis(500).multipliedBy(20000000)` now returns `PT2777H46M40S` instead of throwing ([@JonathaCosta10](https://github.com/JonathaCosta10))
+    * [#877](https://github.com/js-joda/js-joda/pull/877) `YearMonth.toString()` prints a year above 9999 without a leading `+`, as in ThreeTen-Backport and java.time; `YearMonth.of(10000, 2).toString()` is `10000-02` instead of `+10000-02`. Parsing is unchanged and still requires the sign ([@JonathaCosta10](https://github.com/JonathaCosta10))
 * `extra`
     * [#849](https://github.com/js-joda/js-joda/pull/849) `Interval.isBefore()` and `LocalDateRange.isBefore()` return `false` for the end point of a range with an unbounded end, e.g. `Interval.of(Instant.EPOCH, Instant.MAX).isBefore(Instant.MAX)`, as in ThreeTen-Extra ([@chinmayajha](https://github.com/chinmayajha))
+    * [#878](https://github.com/js-joda/js-joda/pull/878) `OffsetDate.until()` counts only whole units when the two offsets differ, following ThreeTen-Extra#433; `OffsetDate.parse('2000-01-01Z').until(OffsetDate.parse('2000-01-02+05:00'), ChronoUnit.DAYS)` is `0` instead of `1` ([@imeerkhurram](https://github.com/imeerkhurram))
 
 #### :house: Dependency update
 * Other
