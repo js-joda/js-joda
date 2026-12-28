@@ -15,6 +15,7 @@ import {
     NullPointerException,
     ZonedDateTime,
     ZoneOffset,
+    ZoneRulesProvider,
 } from '@js-joda/core';
 
 import '../_init';
@@ -153,6 +154,25 @@ describe('org.threeten.extra.TestInterval', () => {
             // const test = Interval.parse(`${NOW1.atOffset(ZoneOffset.ofHours(2)).toString()}/${NOW2.atOffset(ZoneOffset.ofHours(2)).toString()}`);
             assertEquals(test.start(), NOW1);
             assertEquals(test.end(), NOW2);
+        });
+
+        it('ignores slashes inside a zone ID when separating interval endpoints', () => {
+            const getAvailableZoneIds = ZoneRulesProvider.getAvailableZoneIds;
+            const getRules = ZoneRulesProvider.getRules;
+            try {
+                ZoneRulesProvider.getAvailableZoneIds = () => ['America/Argentina/Buenos_Aires'];
+                ZoneRulesProvider.getRules = () => ZoneOffset.ofHours(-3).rules();
+                const start = '2014-11-30T22:00-03:00[America/Argentina/Buenos_Aires]';
+                const end = '2014-11-30T22:01-03:00[America/Argentina/Buenos_Aires]';
+                const expected = Interval.of(NOW1, NOW2);
+                assertEquals(expected, Interval.parse(`${start}/${end}`));
+                assertEquals(expected, Interval.parse(`${start}/PT1M`));
+                assertEquals(expected, Interval.parse(`PT1M/${end}`));
+                expect(() => Interval.parse(start)).to.throw(DateTimeParseException);
+            } finally {
+                ZoneRulesProvider.getAvailableZoneIds = getAvailableZoneIds;
+                ZoneRulesProvider.getRules = getRules;
+            }
         });
 
         it('test_parse_CharSequence_badOrder', () => {

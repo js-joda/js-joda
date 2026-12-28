@@ -116,8 +116,15 @@ export class Interval {
         if (!(typeof text === 'string')) {
             throw new IllegalArgumentException(`text must be a string, but is ${text.constructor.name}`);
         }
+        // Region IDs in a zoned endpoint can themselves contain slashes.
+        let inZoneId = false;
         for (let i = 0; i < text.length; i += 1) {
-            if (text.charAt(i) === '/') {
+            const ch = text.charAt(i);
+            if (ch === '[') {
+                inZoneId = true;
+            } else if (ch === ']') {
+                inZoneId = false;
+            } else if (ch === '/' && !inZoneId) {
                 const firstChar = text.charAt(0);
                 if (firstChar === 'P' || firstChar === 'p') {
                     // duration followed by instant
