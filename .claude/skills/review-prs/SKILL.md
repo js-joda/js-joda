@@ -87,7 +87,7 @@ In German, short:
 - Findings, each with file and line, separated into must-fix and optional.
 - Recommendation: approve, request changes, ask, or reject.
 
-Then the English draft of the review and the exact action, and ask for the go. In the draft, thank the author, say what was verified, and be concrete about what to change. For a rejection where the author should be able to respond, comment with the reason, leave the PR open and remove its `bug`/`enhancement` label, so the stale bot closes it later.
+Then the English draft of the review and the exact action, and ask for the go. In the draft, thank the author, say what was verified, and be concrete about what to change. Every draft of a review or comment must end with a disclosure that it was written with AI help, naming the AI used in this session (e.g. "This review was created with AI assistance (Mistral Large 4, mistral-large-4)."). For a rejection where the author should be able to respond, comment with the reason, leave the PR open and remove its `bug`/`enhancement` label, so the stale bot closes it later.
 
 After the go, write the text to a file and post it with `gh pr review <n> --approve|--request-changes|--comment --body-file <file>`. If step 3 changed the classification, offer the label fix along with it.
 
