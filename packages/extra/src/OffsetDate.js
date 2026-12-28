@@ -1043,8 +1043,12 @@ export class OffsetDate extends Temporal {
         const end = OffsetDate.from(endExclusive);
         if (unit instanceof ChronoUnit) {
             const offsetDiff = end._offset.totalSeconds() - this._offset.totalSeconds();
-            const endLocal = end._date.plusDays(MathUtil.intDiv(-offsetDiff, SECONDS_PER_DAY));
-            return this._date.until(endLocal, unit);
+            let endDay = end._date.toEpochDay() + MathUtil.floorDiv(-offsetDiff, SECONDS_PER_DAY);
+            // the end is partway through endDay, so when it is before the start, round towards zero
+            if (MathUtil.floorMod(-offsetDiff, SECONDS_PER_DAY) !== 0 && endDay < this._date.toEpochDay()) {
+                endDay++;
+            }
+            return this._date.until(LocalDate.ofEpochDay(endDay), unit);
         }
         return unit.between(this, end);
     }
