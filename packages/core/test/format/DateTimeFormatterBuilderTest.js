@@ -14,6 +14,7 @@ import { Instant } from '../../src/Instant';
 import { LocalDate } from '../../src/LocalDate';
 import { LocalDateTime } from '../../src/LocalDateTime';
 import { LocalTime } from '../../src/LocalTime';
+import { ZoneOffset } from '../../src/ZoneOffset';
 import { ResolverStyle } from '../../src/format/ResolverStyle';
 import { SignStyle } from '../../src/format/SignStyle';
 
@@ -166,6 +167,25 @@ describe('js-joda DateTimeFormatterBuilderTest', () => {
             const f = builder.parseLenient().appendInstant(0).toFormatter();
             const text = '2024-02-29T23:59:59.123456789Z';
             expect(Instant.from(f.parse(text)).equals(Instant.parse(text))).to.be.true;
+        });
+    });
+
+    describe('appendFraction with a non-zero field minimum', () => {
+        it('should parse a month relative to January', () => {
+            const field = ChronoField.MONTH_OF_YEAR;
+            const f = builder.appendFraction(field, 1, 9, true).toFormatter();
+            expect(f.parse('.0').getLong(field)).to.equal(1);
+            expect(f.parse('.5').getLong(field)).to.equal(7);
+            expect(f.format(LocalDate.of(2024, 1, 1))).to.equal('.0');
+            expect(f.format(LocalDate.of(2024, 7, 1))).to.equal('.5');
+        });
+
+        it('should omit the minimum offset and print UTC as a non-zero fraction', () => {
+            const field = ChronoField.OFFSET_SECONDS;
+            const f = builder.appendFraction(field, 0, 9, true).toFormatter();
+            expect(f.format(ZoneOffset.MIN)).to.equal('');
+            expect(f.format(ZoneOffset.UTC)).to.equal('.499996142');
+            expect(f.parse('.5').getLong(field)).to.equal(0);
         });
     });
 
