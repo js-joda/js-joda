@@ -85,6 +85,6 @@ export function _init() {
         .appendValue(ChronoField.SECOND_OF_MINUTE, 2)
         .optionalEnd()
         .appendLiteral(' ')
-        .appendZoneId()
+        .appendOffset('+HHMM', 'GMT')
         .toFormatter(ResolverStyle.SMART).withChronology(IsoChronology.INSTANCE);
 }
