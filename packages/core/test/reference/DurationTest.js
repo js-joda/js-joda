@@ -429,6 +429,8 @@ describe('org.threeten.bp.TestDuration', () => {
 
         const data_parseFailures = [
             '',
+            'P1DT',
+            'p1dt',
             'PTS',
             'AT0S',
             'PA0S',
