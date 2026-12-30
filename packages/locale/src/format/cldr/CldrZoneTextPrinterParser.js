@@ -44,6 +44,33 @@ const LENGTH_COMPARATOR = (str1, str2) => {
 const resolveZoneIdTextCache = {};
 
 /**
+ * Zones that the IANA database renamed. CLDR never changes the ID of a zone, so its data has only the old name.
+ *
+ * From the `iana` attributes in https://github.com/unicode-org/cldr/blob/main/common/bcp47/timezone.xml
+ */
+const CLDR_ZONE_IDS = {
+    'Africa/Asmara': 'Africa/Asmera',
+    'America/Argentina/Buenos_Aires': 'America/Buenos_Aires',
+    'America/Argentina/Catamarca': 'America/Catamarca',
+    'America/Argentina/Cordoba': 'America/Cordoba',
+    'America/Argentina/Jujuy': 'America/Jujuy',
+    'America/Argentina/Mendoza': 'America/Mendoza',
+    'America/Atikokan': 'America/Coral_Harbour',
+    'America/Indiana/Indianapolis': 'America/Indianapolis',
+    'America/Kentucky/Louisville': 'America/Louisville',
+    'America/Nuuk': 'America/Godthab',
+    'Asia/Ho_Chi_Minh': 'Asia/Saigon',
+    'Asia/Kathmandu': 'Asia/Katmandu',
+    'Asia/Kolkata': 'Asia/Calcutta',
+    'Asia/Yangon': 'Asia/Rangoon',
+    'Atlantic/Faroe': 'Atlantic/Faeroe',
+    'Europe/Kyiv': 'Europe/Kiev',
+    'Pacific/Chuuk': 'Pacific/Truk',
+    'Pacific/Kanton': 'Pacific/Enderbury',
+    'Pacific/Pohnpei': 'Pacific/Ponape',
+};
+
+/**
  * Parses the offset after a UT/UTC/GMT prefix, or a plain offset.
  * Uses '0' as no offset text, so that a trailing 'Z' is not consumed.
  */
@@ -235,8 +262,9 @@ export default class CldrZoneTextPrinterParser {
         const cldr = getOrCreateCldrInstance(context.locale().localeString());
 
         // the metazone at the instant, so that a historic date gets the name of the offset in use then
-        const metazone = instant == null ? undefined : this._metazone(cldr, zone.id(), instant.toEpochMilli());
-        const text = this._cachedResolveZoneIdText(cldr, zone.id(), tzstyle, tzType, metazone);
+        const cldrZoneId = CLDR_ZONE_IDS[zone.id()] || zone.id();
+        const metazone = instant == null ? undefined : this._metazone(cldr, cldrZoneId, instant.toEpochMilli());
+        const text = this._cachedResolveZoneIdText(cldr, cldrZoneId, tzstyle, tzType, metazone);
         if (text) {
             buf.append(text);
         } else {

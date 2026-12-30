@@ -223,6 +223,48 @@ describe('@js-joda/locale CldrZoneTextPrinterParser', () => {
             });
         });
 
+        describe('renamed zones', () => {
+            // CLDR has the data of these zones only under the old IANA name, e.g. Asia/Calcutta
+            const winter = LocalDateTime.of(2024, 1, 15, 12, 0);
+            const summer = LocalDateTime.of(2024, 7, 15, 12, 0);
+            const data = [
+                [winter, 'Africa/Asmara', TextStyle.FULL, 'East Africa Time'],
+                [winter, 'America/Argentina/Buenos_Aires', TextStyle.FULL, 'Argentina Standard Time'],
+                [winter, 'America/Argentina/Catamarca', TextStyle.FULL, 'Argentina Standard Time'],
+                [winter, 'America/Argentina/Cordoba', TextStyle.FULL, 'Argentina Standard Time'],
+                [winter, 'America/Argentina/Jujuy', TextStyle.FULL, 'Argentina Standard Time'],
+                [winter, 'America/Argentina/Mendoza', TextStyle.FULL, 'Argentina Standard Time'],
+                [winter, 'America/Atikokan', TextStyle.FULL, 'Eastern Standard Time'],
+                [winter, 'America/Indiana/Indianapolis', TextStyle.FULL, 'Eastern Standard Time'],
+                [summer, 'America/Indiana/Indianapolis', TextStyle.FULL, 'Eastern Daylight Time'],
+                [summer, 'America/Indiana/Indianapolis', TextStyle.SHORT, 'EDT'],
+                [summer, 'America/Kentucky/Louisville', TextStyle.FULL, 'Eastern Daylight Time'],
+                [summer, 'America/Nuuk', TextStyle.FULL, 'West Greenland Summer Time'],
+                [winter, 'Asia/Ho_Chi_Minh', TextStyle.FULL, 'Indochina Time'],
+                [winter, 'Asia/Kathmandu', TextStyle.FULL, 'Nepal Time'],
+                [winter, 'Asia/Kolkata', TextStyle.FULL, 'India Standard Time'],
+                [winter, 'Asia/Yangon', TextStyle.FULL, 'Myanmar Time'],
+                [winter, 'Atlantic/Faroe', TextStyle.FULL, 'Western European Standard Time'],
+                [winter, 'Europe/Kyiv', TextStyle.FULL, 'Eastern European Standard Time'],
+                [summer, 'Europe/Kyiv', TextStyle.FULL, 'Eastern European Summer Time'],
+                [winter, 'Pacific/Chuuk', TextStyle.FULL, 'Chuuk Time'],
+                [winter, 'Pacific/Kanton', TextStyle.FULL, 'Phoenix Islands Time'],
+                [winter, 'Pacific/Pohnpei', TextStyle.FULL, 'Ponape Time'],
+                // without a short name the zone id is printed, not the old name
+                [winter, 'Asia/Kolkata', TextStyle.SHORT, 'Asia/Kolkata'],
+            ];
+
+            it('test_print_renamed_zone', () => {
+                dataProviderTest(data, (ldt, zoneStr, style, expectedString) => {
+                    const zdt = ldt.atZone(ZoneId.of(zoneStr));
+                    const buf = new StringBuilder();
+                    const printContext = new DateTimePrintContext(zdt, Locale.ENGLISH, DecimalStyle.STANDARD);
+                    new CldrZoneTextPrinterParser(style).print(printContext, buf);
+                    assertEquals(buf.toString(), expectedString);
+                });
+            });
+        });
+
         describe('fixed zones', () => {
             const fixedZones = [
                 ['+01:00', '+01:00'],
