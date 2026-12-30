@@ -198,7 +198,7 @@ function test_OffsetDate() {
     expectType<string>(offsetDate.format(DateTimeFormatter.ISO_LOCAL_DATE));
     expectType<number>(offsetDate.get(ChronoField.YEAR));
     expectType<number>(offsetDate.dayOfMonth());
-    expectType<number>(offsetDate.dayOfWeek());
+    expectType<DayOfWeek>(offsetDate.dayOfWeek());
     expectType<number>(offsetDate.dayOfYear());
     expectType<number>(offsetDate.getLong(ChronoField.YEAR));
     expectType<Month>(offsetDate.month());
@@ -324,7 +324,7 @@ function test_YearQuarter() {
     expectType<number>(yearQuarter.until(localDate, ChronoUnit.YEARS));
     expectType<string>(yearQuarter.format(DateTimeFormatter.ofPattern("YYYY-'Q'q")));
     expectType<LocalDate>(yearQuarter.atDay(1));
-    expectType<YearQuarter>(yearQuarter.atEndOfQuarter());
+    expectType<LocalDate>(yearQuarter.atEndOfQuarter());
     expectType<number>(yearQuarter.compareTo(yearQuarter));
     expectType<boolean>(yearQuarter.isAfter(yearQuarter));
     expectType<boolean>(yearQuarter.isBefore(yearQuarter));

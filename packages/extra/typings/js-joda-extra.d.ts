@@ -138,7 +138,7 @@ export class OffsetDate extends Temporal implements TemporalAdjuster {
     format(formatter: DateTimeFormatter): string;
     get(field: TemporalField): number;
     dayOfMonth(): number;
-    dayOfWeek(): number;
+    dayOfWeek(): DayOfWeek;
     dayOfYear(): number;
     getLong(field: TemporalField): number;
     month(): Month;
@@ -267,7 +267,7 @@ export class YearQuarter extends Temporal {
     until(endExclusive: Temporal, unit: TemporalUnit): number;
     format(formatter: DateTimeFormatter): string;
     atDay(dayOfQuarter: number): LocalDate
-    atEndOfQuarter(): YearQuarter;
+    atEndOfQuarter(): LocalDate;
     compareTo(other: YearQuarter): number;
     isAfter(other: YearQuarter): boolean
     isBefore(other: YearQuarter): boolean
