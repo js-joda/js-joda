@@ -46,6 +46,9 @@ Changelog
 * `extra`
     * [#849](https://github.com/js-joda/js-joda/pull/849) `Interval.isBefore()` and `LocalDateRange.isBefore()` return `false` for the end point of a range with an unbounded end, e.g. `Interval.of(Instant.EPOCH, Instant.MAX).isBefore(Instant.MAX)`, as in ThreeTen-Extra ([@chinmayajha](https://github.com/chinmayajha))
     * [#878](https://github.com/js-joda/js-joda/pull/878) `OffsetDate.until()` counts only whole units when the two offsets differ, following ThreeTen-Extra#433; `OffsetDate.parse('2000-01-01Z').until(OffsetDate.parse('2000-01-02+05:00'), ChronoUnit.DAYS)` is `0` instead of `1` ([@imeerkhurram](https://github.com/imeerkhurram))
+    * [#882](https://github.com/js-joda/js-joda/pull/882) `Interval.parse()` accepts start points with a region zone, whose ID contains a slash, e.g. `Interval.parse('2024-01-01T12:00+01:00[Europe/Paris]/PT1H')` with `@js-joda/timezone`. Before, it split the text at the slash inside the brackets and threw a `DateTimeParseException` ([@Chorispora](https://github.com/Chorispora))
+* `locale`
+    * [#883](https://github.com/js-joda/js-joda/pull/883) The last days of December that belong to week 1 of the next year are no longer counted as week 53 for locales such as `en-NZ`, `en-AE` or `Locale.ENGLISH`, as in ThreeTen-Backport and java.time; `2024-12-30` with the pattern `YYYY-'W'ww-e` and `en-NZ` prints `2025-W01-1` instead of `2024-W53-1`. `WeekFields.of(locale).minimalDaysInFirstWeek()` now returns a number instead of a string ([@karthikodes](https://github.com/karthikodes))
 
 #### :house: Dependency update
 * Other
