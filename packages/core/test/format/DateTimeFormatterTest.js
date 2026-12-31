@@ -45,6 +45,21 @@ describe('js-joda DateTimeFormatterTest', () => {
     });
 
     describe('appendOffset', () => {
+        for (const [pattern, offset] of [['x', '+00:30'], ['xxxx', '+00:00:15'], ['xxxxx', '+00:00:15']]) {
+            it(`round-trips ${offset} when the zero offset is a prefix in ${pattern}`, () => {
+                const formatter = DateTimeFormatter.ofPattern(`HH:mm${pattern}'!'`);
+                for (const suffix of [offset, 'Z']) {
+                    const date = OffsetDateTime.parse(`2024-01-01T12:00${suffix}`);
+                    expect(formatter.parse(formatter.format(date)).query(TemporalQueries.offset())).to.eql(date.offset());
+                }
+            });
+        }
+
+        it('keeps a custom zero offset even when it starts with a shorter numeric offset', () => {
+            const formatter = new DateTimeFormatterBuilder().appendOffset('+HH:MM', '+00:00 UTC').toFormatter();
+            expect(formatter.parse('+00:00 UTC').query(TemporalQueries.offset())).to.eql(ZoneOffset.UTC);
+        });
+
         it('leaves the following seconds field for the next parser', () => {
             const date = OffsetDateTime.parse('2024-02-29T12:00:07+05:30');
             for (const pattern of ["uuuu-MM-dd'T'HH:mmXXss", "uuuu-MM-dd'T'HH:mmXXX:ss"]) {

@@ -92,20 +92,11 @@ export class OffsetIdPrinterParser  {
      * @return {number}
      */
     parse(context, text, position) {
-        const length = text.length;
+        // The UTC text can prefix a longer offset, e.g. +00 and +0030 for pattern x.
+        // Prefer the longer match, keeping custom UTC text on a tie.
         const noOffsetLen = this.noOffsetText.length;
-        if (noOffsetLen === 0) {
-            if (position === length) {
-                return context.setParsedField(ChronoField.OFFSET_SECONDS, 0, position, position);
-            }
-        } else {
-            if (position === length) {
-                return ~position;
-            }
-            if (context.subSequenceEquals(text, position, this.noOffsetText, 0, noOffsetLen)) {
-                return context.setParsedField(ChronoField.OFFSET_SECONDS, 0, position, position + noOffsetLen);
-            }
-        }
+        const noOffsetEnd = noOffsetLen === 0 || context.subSequenceEquals(text, position, this.noOffsetText, 0, noOffsetLen)
+            ? position + noOffsetLen : -1;
 
         // parse normal plus/minus offset
         const sign = text[position];  // IOOBE if invalid position
@@ -119,15 +110,14 @@ export class OffsetIdPrinterParser  {
             const parseSeconds = !strict || this.type >= 5;
             if ((this._parseNumber(array, 1, text, true) ||
                 this._parseNumber(array, 2, text, this.type >= 3) ||
-                (parseSeconds && this._parseNumber(array, 3, text, strict && this.type >= 7))) === false) {
+                (parseSeconds && this._parseNumber(array, 3, text, strict && this.type >= 7))) === false && array[0] > noOffsetEnd) {
                 // success
                 const offsetSecs = MathUtil.safeZero(negative * (array[1] * 3600 + array[2] * 60 + array[3]));
                 return context.setParsedField(ChronoField.OFFSET_SECONDS, offsetSecs, position, array[0]);
             }
         }
-        // handle special case of empty no offset text
-        if (noOffsetLen === 0) {
-            return context.setParsedField(ChronoField.OFFSET_SECONDS, 0, position, position + noOffsetLen);
+        if (noOffsetEnd >= 0) {
+            return context.setParsedField(ChronoField.OFFSET_SECONDS, 0, position, noOffsetEnd);
         }
         return ~position;
     }
