@@ -36,9 +36,12 @@ setup() { # <tree-ish> <dir>
     done
     for pkg in core extra timezone locale; do
       ln -s "../../packages/$pkg" "$dir/node_modules/@js-joda/$pkg"
-      if [ -d "$repo/packages/$pkg/node_modules" ]; then
-        ln -s "$repo/packages/$pkg/node_modules" "$dir/packages/$pkg/node_modules"
-      fi
+      # Same here: packages/extra/node_modules/@js-joda/core links to the checkout's core.
+      for entry in "$repo/packages/$pkg"/node_modules/* "$repo/packages/$pkg"/node_modules/.bin; do
+        [ -e "$entry" ] && [ "$(basename "$entry")" != "@js-joda" ] || continue
+        mkdir -p "$dir/packages/$pkg/node_modules"
+        ln -s "$entry" "$dir/packages/$pkg/node_modules/"
+      done
     done
     echo "$1" > "$dir/.tree"
   fi
