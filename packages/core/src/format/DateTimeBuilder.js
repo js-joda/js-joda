@@ -391,18 +391,18 @@ export class DateTimeBuilder extends TemporalAccessor {
             }
         }
         if (this.fieldValues.containsKey(ChronoField.MILLI_OF_SECOND) && this.fieldValues.containsKey(ChronoField.MICRO_OF_SECOND)) {
-            const los = this.fieldValues.remove(ChronoField.MILLI_OF_SECOND);
             const cos = this.fieldValues.get(ChronoField.MICRO_OF_SECOND);
-            this._putFieldValue0(ChronoField.MICRO_OF_SECOND, los * 1000 + (MathUtil.intMod(cos, 1000)));
+            this._addFieldValue(ChronoField.MILLI_OF_SECOND, MathUtil.intDiv(cos, 1000));
+            this.fieldValues.remove(ChronoField.MILLI_OF_SECOND);
         }
         if (this.fieldValues.containsKey(ChronoField.MICRO_OF_SECOND) && this.fieldValues.containsKey(ChronoField.NANO_OF_SECOND)) {
             const nos = this.fieldValues.get(ChronoField.NANO_OF_SECOND);
-            this._putFieldValue0(ChronoField.MICRO_OF_SECOND, MathUtil.intDiv(nos, 1000));
+            this._addFieldValue(ChronoField.MICRO_OF_SECOND, MathUtil.intDiv(nos, 1000));
             this.fieldValues.remove(ChronoField.MICRO_OF_SECOND);
         }
         if (this.fieldValues.containsKey(ChronoField.MILLI_OF_SECOND) && this.fieldValues.containsKey(ChronoField.NANO_OF_SECOND)) {
             const nos = this.fieldValues.get(ChronoField.NANO_OF_SECOND);
-            this._putFieldValue0(ChronoField.MILLI_OF_SECOND, MathUtil.intDiv(nos, 1000000));
+            this._addFieldValue(ChronoField.MILLI_OF_SECOND, MathUtil.intDiv(nos, 1000000));
             this.fieldValues.remove(ChronoField.MILLI_OF_SECOND);
         }
         if (this.fieldValues.containsKey(ChronoField.MICRO_OF_SECOND)) {
