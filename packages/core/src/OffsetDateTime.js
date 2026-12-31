@@ -40,13 +40,14 @@ export class OffsetDateTime extends Temporal {
             return temporal;
         }
         try {
-            const offset = ZoneOffset.from(temporal);
+            // parsed text can have a region zone without an offset, which ofInstant() resolves
+            const zone = ZoneId.from(temporal);
             try {
                 const ldt = LocalDateTime.from(temporal);
-                return OffsetDateTime.of(ldt, offset);
+                return OffsetDateTime.of(ldt, zone);
             } catch (_) {
                 const instant = Instant.from(temporal);
-                return OffsetDateTime.ofInstant(instant, offset);
+                return OffsetDateTime.ofInstant(instant, zone);
             }
         } catch (ex) {
             throw new DateTimeException(`Unable to obtain OffsetDateTime TemporalAccessor: ${temporal}, type ${temporal.constructor != null ? temporal.constructor.name : ''}`);
