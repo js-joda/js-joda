@@ -51,7 +51,7 @@ export class FractionPrinterParser {
             return false;
         }
         const symbols = context.symbols();
-        if (value === 0) {  // scale is zero if value is zero
+        if (value === this.field.range().minimum()) {
             if (this.minWidth > 0) {
                 if (this.decimalPoint) {
                     buf.append(symbols.decimalSeparator());
@@ -151,7 +151,7 @@ export class FractionPrinterParser {
         const _min = range.minimum();
         const _range = range.maximum() - _min + 1;
         const _value = MathUtil.intDiv((total * _range), scale);
-        return _value;
+        return _min + _value;
     }
 
     toString() {
