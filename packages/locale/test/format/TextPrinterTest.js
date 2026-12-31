@@ -122,6 +122,44 @@ describe('@js-joda/locale TextPrinterTest', () => {
             }, false);
         });
 
+        it('test_print standalone DE', () => {
+            const provider_data = [
+                [ChronoField.MONTH_OF_YEAR, TextStyle.SHORT, 9, 'Sept.'],
+                [ChronoField.MONTH_OF_YEAR, TextStyle.SHORT_STANDALONE, 9, 'Sep'],
+                [ChronoField.MONTH_OF_YEAR, TextStyle.FULL_STANDALONE, 9, 'September'],
+                [ChronoField.MONTH_OF_YEAR, TextStyle.NARROW_STANDALONE, 9, 'S'],
+                [ChronoField.DAY_OF_WEEK, TextStyle.SHORT, 3, 'Mi.'],
+                [ChronoField.DAY_OF_WEEK, TextStyle.SHORT_STANDALONE, 3, 'Mi'],
+                [ChronoField.AMPM_OF_DAY, TextStyle.FULL_STANDALONE, 1, 'PM'],
+                [IsoFields.QUARTER_OF_YEAR, TextStyle.FULL_STANDALONE, 1, '1. Quartal'],
+            ];
+
+            dataProviderTest(provider_data, (field, style, value, expected) => {
+                buf = new StringBuilder();
+                printContext.setLocale(Locale.GERMAN);
+                printContext.setDateTime(new MockFieldValue(field, value));
+                const pp = new TextPrinterParser(field, style, PROVIDER);
+                pp.print(printContext, buf);
+                assertEquals(buf.toString(), expected);
+            }, false);
+        });
+
+        it('test_print standalone quarter LT', () => {
+            const provider_data = [
+                [IsoFields.QUARTER_OF_YEAR, TextStyle.SHORT, 1, 'I k.'],
+                [IsoFields.QUARTER_OF_YEAR, TextStyle.SHORT_STANDALONE, 1, 'I ketv.'],
+            ];
+
+            dataProviderTest(provider_data, (field, style, value, expected) => {
+                buf = new StringBuilder();
+                printContext.setLocale(new Locale('lt'));
+                printContext.setDateTime(new MockFieldValue(field, value));
+                const pp = new TextPrinterParser(field, style, PROVIDER);
+                pp.print(printContext, buf);
+                assertEquals(buf.toString(), expected);
+            }, false);
+        });
+
         it('test_print DE', () => {
             const provider_data = [
 

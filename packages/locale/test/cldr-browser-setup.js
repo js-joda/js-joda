@@ -9,3 +9,5 @@ import '../packages/de/dist/index.esm.js';
 import '../packages/fr/dist/index.esm.js';
 import '../packages/ko/dist/index.esm.js';
 import '../packages/ja/dist/index.esm.js';
+import '../packages/ru/dist/index.esm.js';
+import '../packages/lt/dist/index.esm.js';
