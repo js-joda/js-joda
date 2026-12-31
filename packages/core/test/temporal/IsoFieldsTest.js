@@ -2,9 +2,21 @@ import { expect } from 'chai';
 
 import '../_init';
 
-import { IsoFields, TemporalField, TemporalUnit } from '../../src/js-joda';
+import { IsoFields, LocalDate, LocalTime, TemporalField, TemporalUnit, UnsupportedTemporalTypeException } from '../../src/js-joda';
 
 describe('js-joda IsoFields', () => {
+    describe('rangeRefinedBy', () => {
+        for (const field of [IsoFields.QUARTER_OF_YEAR, IsoFields.WEEK_BASED_YEAR]) {
+            it(`rejects ${field} on a time without a date`, () => {
+                expect(() => LocalTime.NOON.range(field)).to.throw(UnsupportedTemporalTypeException);
+            });
+
+            it(`returns the full ${field} range on a date`, () => {
+                expect(LocalDate.of(2024, 2, 29).range(field)).to.eql(field.range());
+            });
+        }
+    });
+
     describe('toString', () => {
         it('returns a string', () => {
             for (const field of allIsoFields()) {

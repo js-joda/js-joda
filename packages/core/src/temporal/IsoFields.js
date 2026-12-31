@@ -452,8 +452,10 @@ class QUARTER_OF_YEAR_FIELD extends Field {
      * @param {TemporalAccessor} temporal
      * @returns {ValueRange}
      */
-    //eslint-disable-next-line no-unused-vars
     rangeRefinedBy(temporal) {
+        if (temporal.isSupported(this) === false) {
+            throw new UnsupportedTemporalTypeException('Unsupported field: QuarterOfYear');
+        }
         return this.range();
     }
 
@@ -672,8 +674,10 @@ class WEEK_BASED_YEAR_FIELD extends Field {
      * @param {TemporalAccessor} temporal
      * @returns {ValueRange}
      */
-    //eslint-disable-next-line no-unused-vars
     rangeRefinedBy(temporal) {
+        if (temporal.isSupported(this) === false) {
+            throw new UnsupportedTemporalTypeException('Unsupported field: WeekBasedYear');
+        }
         return ChronoField.YEAR.range();
     }
 
