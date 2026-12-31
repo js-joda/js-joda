@@ -355,7 +355,7 @@ export class OffsetDateTime extends Temporal {
 
     isSupported(fieldOrUnit) {
         if (fieldOrUnit instanceof ChronoField) {
-            return fieldOrUnit.isDateBased() || fieldOrUnit.isTimeBased();
+            return true;
         }
         if (fieldOrUnit instanceof ChronoUnit) {
             return fieldOrUnit.isDateBased() || fieldOrUnit.isTimeBased();
