@@ -69,6 +69,29 @@ describe('@js-joda/locale WeekFields', () => {
         }).to.throw(IllegalArgumentException);
     });
 
+    it('ofLocale uses numbers for the week definition', () => {
+        const weekFields = WeekFields.of(Locale.ENGLISH);
+        expect(weekFields.minimalDaysInFirstWeek()).to.equal(1);
+    });
+
+    it('ofLocale assigns the last days of a year to the first week of the next year', () => {
+        const data = [
+            [Locale.ENGLISH, LocalDate.of(2024, 12, 29), 52, 2024],
+            [Locale.ENGLISH, LocalDate.of(2024, 12, 30), 1, 2025],
+            [Locale.ENGLISH, LocalDate.of(2024, 12, 31), 1, 2025],
+            [Locale.ENGLISH, LocalDate.of(2025, 1, 1), 1, 2025],
+            // week starts on Saturday
+            [new Locale('en', 'AE'), LocalDate.of(2024, 12, 27), 52, 2024],
+            [new Locale('en', 'AE'), LocalDate.of(2024, 12, 28), 1, 2025],
+        ];
+        dataProviderTest(data, (locale, localDate, weekOfWeekBasedYear, weekBasedYear) => {
+            const weekFields = WeekFields.of(locale);
+            assertEquals(localDate.get(weekFields.weekOfWeekBasedYear()), weekOfWeekBasedYear);
+            assertEquals(localDate.get(weekFields.weekBasedYear()), weekBasedYear);
+            assertEquals(localDate.range(weekFields.weekOfWeekBasedYear()), ValueRange.of(1, 52));
+        }, false);
+    });
+
     it('equals', () => {
         expect(WeekFields.ISO.equals(WeekFields.of(DayOfWeek.MONDAY, 4))).to.be.true;
         expect(WeekFields.ISO.equals(WeekFields.of(DayOfWeek.MONDAY, 5))).to.be.false;

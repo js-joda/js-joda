@@ -602,7 +602,8 @@ export class WeekFields {
         if (!minDays) {
             minDays = weekData.minDays[worldRegion];
         }
-        return WeekFields.ofFirstDayOfWeekMinDays(dow, minDays);
+        // the numbers in the CLDR JSON data are strings
+        return WeekFields.ofFirstDayOfWeekMinDays(dow, MathUtil.parseInt(minDays));
     }
 
     /**
