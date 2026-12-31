@@ -93,7 +93,6 @@ export class OffsetIdPrinterParser  {
      */
     parse(context, text, position) {
         // The UTC text can prefix a longer offset, e.g. +00 and +0030 for pattern x.
-        // Prefer the longer match, keeping custom UTC text on a tie.
         const noOffsetLen = this.noOffsetText.length;
         const noOffsetEnd = noOffsetLen === 0 || context.subSequenceEquals(text, position, this.noOffsetText, 0, noOffsetLen)
             ? position + noOffsetLen : -1;
@@ -108,12 +107,16 @@ export class OffsetIdPrinterParser  {
             // In strict mode only ss and SS allow seconds, and SS requires them.
             const strict = context.isStrict();
             const parseSeconds = !strict || this.type >= 5;
-            if ((this._parseNumber(array, 1, text, true) ||
+            const failed = this._parseNumber(array, 1, text, true) ||
                 this._parseNumber(array, 2, text, this.type >= 3) ||
-                (parseSeconds && this._parseNumber(array, 3, text, strict && this.type >= 7))) === false && array[0] > noOffsetEnd) {
-                // success
-                const offsetSecs = MathUtil.safeZero(negative * (array[1] * 3600 + array[2] * 60 + array[3]));
-                return context.setParsedField(ChronoField.OFFSET_SECONDS, offsetSecs, position, array[0]);
+                (parseSeconds && this._parseNumber(array, 3, text, strict && this.type >= 7));
+            if (!failed && array[0] > noOffsetEnd) {
+                if (noOffsetEnd > position && !context.preferNumericOffset) {
+                    context.hasAmbiguousOffset = true;
+                } else {
+                    const offsetSecs = MathUtil.safeZero(negative * (array[1] * 3600 + array[2] * 60 + array[3]));
+                    return context.setParsedField(ChronoField.OFFSET_SECONDS, offsetSecs, position, array[0]);
+                }
             }
         }
         if (noOffsetEnd >= 0) {

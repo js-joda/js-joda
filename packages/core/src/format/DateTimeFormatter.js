@@ -591,9 +591,21 @@ export class DateTimeFormatter {
     _parseUnresolved0(text, position) {
         assert(text != null, 'text', NullPointerException);
         assert(position != null, 'position', NullPointerException);
-        const context = new DateTimeParseContext(this);
-        let pos = position.getIndex();
-        pos = this._printerParser.parse(context, text, pos);
+        const start = position.getIndex();
+        let context = new DateTimeParseContext(this);
+        let pos = this._printerParser.parse(context, text, start);
+        // +0030 can mean a thirty-minute offset (x) or UTC followed by
+        // thirty seconds (xss). Keep a complete parse with the UTC literal.
+        // Otherwise try the longer numeric offset once, with fresh fields.
+        if (context.hasAmbiguousOffset && pos < text.length) {
+            const numeric = new DateTimeParseContext(this);
+            numeric.preferNumericOffset = true;
+            const end = this._printerParser.parse(numeric, text, start);
+            if (end >= 0 && end > pos) {
+                context = numeric;
+                pos = end;
+            }
+        }
         if (pos < 0) {
             position.setErrorIndex(~pos);  // index not updated from input
             return null;
