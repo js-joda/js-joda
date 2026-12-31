@@ -20,6 +20,8 @@ import { TemporalQueries } from '../temporal/TemporalQueries';
 export class DateTimeParseContext{
 
     constructor(){
+        this.hasAmbiguousOffset = false;
+        this.preferNumericOffset = false;
         if(arguments.length === 1){
             if(arguments[0] instanceof DateTimeParseContext){
                 this._constructorSelf.apply(this, arguments);

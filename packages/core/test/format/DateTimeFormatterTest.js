@@ -45,6 +45,37 @@ describe('js-joda DateTimeFormatterTest', () => {
     });
 
     describe('appendOffset', () => {
+        for (const [pattern, offset] of [['x', '+00:30'], ['xxxx', '+00:00:15'], ['xxxxx', '+00:00:15']]) {
+            it(`round-trips ${offset} when the zero offset is a prefix in ${pattern}`, () => {
+                const formatter = DateTimeFormatter.ofPattern(`HH:mm${pattern}'!'`);
+                for (const suffix of [offset, 'Z']) {
+                    const date = OffsetDateTime.parse(`2024-01-01T12:00${suffix}`);
+                    expect(formatter.parse(formatter.format(date)).query(TemporalQueries.offset())).to.eql(date.offset());
+                }
+            });
+        }
+
+        it('leaves seconds following a zero offset for the next field', () => {
+            const date = OffsetDateTime.parse('2024-02-29T12:00:07Z');
+            for (const pattern of ["uuuu-MM-dd'T'HH:mmxss", "uuuu-MM-dd'T'HH:mmxxxxss", "uuuu-MM-dd'T'HH:mmxxxxx:ss"]) {
+                const formatter = DateTimeFormatter.ofPattern(pattern);
+                expect(OffsetDateTime.parse(formatter.format(date), formatter)).to.eql(date);
+            }
+        });
+
+        it('reserves the whole suffix after an offset, including outside optional sections', () => {
+            const date = OffsetDateTime.parse('2024-02-29T07:08:09Z');
+            for (const pattern of ["uuuu-MM-dd'T'xHHmmss", "uuuu-MM-dd'T'HH:mm[x]ss"]) {
+                const formatter = DateTimeFormatter.ofPattern(pattern);
+                expect(OffsetDateTime.parse(formatter.format(date), formatter)).to.eql(date);
+            }
+        });
+
+        it('keeps a custom zero offset even when it starts with a shorter numeric offset', () => {
+            const formatter = new DateTimeFormatterBuilder().appendOffset('+HH:MM', '+00:00 UTC').toFormatter();
+            expect(formatter.parse('+00:00 UTC').query(TemporalQueries.offset())).to.eql(ZoneOffset.UTC);
+        });
+
         it('leaves the following seconds field for the next parser', () => {
             const date = OffsetDateTime.parse('2024-02-29T12:00:07+05:30');
             for (const pattern of ["uuuu-MM-dd'T'HH:mmXXss", "uuuu-MM-dd'T'HH:mmXXX:ss"]) {
