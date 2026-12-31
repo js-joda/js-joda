@@ -8,6 +8,11 @@ import { ChronoField, IsoFields, TextStyle } from '@js-joda/core';
 import { LocaleStore, createEntry } from '../LocaleStore';
 import { getOrCreateCldrInstance, getRegisteredLocales, loadCldrData } from './CldrCache';
 
+// cldr keys of the field values, starting with value 1
+const MONTH_KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'];
+const DAY_KEYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+const QUARTER_KEYS = ['1', '2', '3', '4'];
+
 /**
  * The Service Provider Implementation to obtain date-time text for a field.
  * <p>
@@ -115,6 +120,7 @@ export default class CldrDateTimeTextProvider {
             data[11] = monthsData.abbreviated[11];
             data[12] = monthsData.abbreviated[12];
             styleMap[TextStyle.SHORT] = data;
+            this._addStandaloneTexts(styleMap, cldr, 'months', MONTH_KEYS);
             return this._createLocaleStore(styleMap);
         }
         if (field === ChronoField.DAY_OF_WEEK) {
@@ -149,6 +155,7 @@ export default class CldrDateTimeTextProvider {
             data[6] = daysData.abbreviated.sat;
             data[7] = daysData.abbreviated.sun;
             styleMap[TextStyle.SHORT] = data;
+            this._addStandaloneTexts(styleMap, cldr, 'days', DAY_KEYS);
             return this._createLocaleStore(styleMap);
         }
         if (field === ChronoField.AMPM_OF_DAY) {
@@ -214,6 +221,7 @@ export default class CldrDateTimeTextProvider {
             data[3] = quartersData.abbreviated['3'];
             data[4] = quartersData.abbreviated['4'];
             styleMap[TextStyle.SHORT] = data;
+            this._addStandaloneTexts(styleMap, cldr, 'quarters', QUARTER_KEYS);
 
             return this._createLocaleStore(styleMap);
         }
@@ -221,9 +229,32 @@ export default class CldrDateTimeTextProvider {
     }
 
     //-----------------------------------------------------------------------
+    // The stand-alone texts differ from the format texts in many languages,
+    // e.g. the russian 'январь' and '10 января'.
+    _addStandaloneTexts(styleMap, cldr, name, keys) {
+        [
+            [TextStyle.FULL_STANDALONE, 'wide'],
+            [TextStyle.SHORT_STANDALONE, 'abbreviated'],
+            [TextStyle.NARROW_STANDALONE, 'narrow'],
+        ].forEach(([style, width]) => {
+            const texts = cldr.main(`dates/calendars/gregorian/${name}/stand-alone/${width}`);
+            if (texts !== undefined) {
+                styleMap[style] = {};
+                keys.forEach((key, index) => {
+                    styleMap[style][index + 1] = texts[key];
+                });
+            }
+        });
+    }
+
+    // Styles without stand-alone texts use the format texts.
     _createLocaleStore(valueTextMap) {
-        valueTextMap[TextStyle.FULL_STANDALONE] = valueTextMap[TextStyle.FULL];
-        valueTextMap[TextStyle.SHORT_STANDALONE] = valueTextMap[TextStyle.SHORT];
+        if (valueTextMap[TextStyle.FULL_STANDALONE] === undefined) {
+            valueTextMap[TextStyle.FULL_STANDALONE] = valueTextMap[TextStyle.FULL];
+        }
+        if (valueTextMap[TextStyle.SHORT_STANDALONE] === undefined) {
+            valueTextMap[TextStyle.SHORT_STANDALONE] = valueTextMap[TextStyle.SHORT];
+        }
         if (valueTextMap[TextStyle.NARROW] !== undefined
                 && valueTextMap[TextStyle.NARROW_STANDALONE] === undefined) {
             valueTextMap[TextStyle.NARROW_STANDALONE] = valueTextMap[TextStyle.NARROW];

@@ -4,7 +4,7 @@
  */
 
 import { expect } from 'chai';
-import { DateTimeFormatter, LocalDate, ZonedDateTime } from '@js-joda/core';
+import { DateTimeFormatter, LocalDate, YearMonth, ZonedDateTime } from '@js-joda/core';
 import '@js-joda/timezone';
 
 import { Locale } from '../../src/js-joda-locale';
@@ -30,6 +30,18 @@ describe('LocaleDateTimeFormatter', () => {
         it('formats LLL as short stand-alone month', () => {
             const f = DateTimeFormatter.ofPattern('LLL').withLocale(Locale.ENGLISH);
             expect(LocalDate.of(2026, 8, 30).format(f)).to.equal('Aug');
+        });
+
+        it('formats LLLL yyyy with the nominative month in russian (#764)', () => {
+            const f = DateTimeFormatter.ofPattern('LLLL yyyy').withLocale(Locale.RUSSIAN);
+            expect(LocalDate.of(2024, 1, 10).format(f)).to.equal('январь 2024');
+            expect(YearMonth.parse('январь 2024', f).toString()).to.equal('2024-01');
+        });
+
+        it('formats d MMMM yyyy with the genitive month in russian (#764)', () => {
+            const f = DateTimeFormatter.ofPattern('d MMMM yyyy').withLocale(Locale.RUSSIAN);
+            expect(LocalDate.of(2024, 1, 10).format(f)).to.equal('10 января 2024');
+            expect(LocalDate.parse('10 января 2024', f).toString()).to.equal('2024-01-10');
         });
     });
 

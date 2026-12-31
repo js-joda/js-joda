@@ -14,7 +14,7 @@ const { registerLocaleData } = require('../src/format/cldr/CldrCache');
 // Locale data for locales used in tests
 // Note: de-DE, en-US, fr-FR, ja-JP are not in cldr-data/core;
 // they are represented by de, en, fr, ja respectively (see Locale.js constants)
-const testLocales = ['en', 'en-GB', 'fr', 'de', 'ko', 'ja'];
+const testLocales = ['en', 'en-GB', 'fr', 'de', 'ko', 'ja', 'ru', 'lt'];
 testLocales.forEach(function(locale) {
     registerLocaleData(`main/${locale}/ca-gregorian.json`, require(`cldr-data/main/${locale}/ca-gregorian.json`));
     registerLocaleData(`main/${locale}/timeZoneNames.json`, require(`cldr-data/main/${locale}/timeZoneNames.json`));
