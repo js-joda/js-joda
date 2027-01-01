@@ -63,7 +63,7 @@ export function _init() {
     Locale.GERMAN = new Locale('de');
     Locale.GERMANY = new Locale('de', 'DE', 'de'); // default in cldr-data, no de-DE
     Locale.KOREAN = new Locale('ko');
-    Locale.JAPANESE = new Locale('ja', 'JP');
+    Locale.JAPANESE = new Locale('ja', 'JP', 'ja'); // default in cldr-data, no ja-JP
     Locale.JAPAN = new Locale('ja', 'JP', 'ja');
     Locale.ITALIAN = new Locale('it');
     Locale.ITALY = new Locale('it', 'IT', 'it');
@@ -81,8 +81,8 @@ export function _init() {
     Locale.FINNISH = new Locale('fi');
     Locale.LITHUANIAN = new Locale('lt');
     Locale.NORWEGIAN = new Locale('no');
-    Locale.NORWEGIAN_BOKMAL = new Locale('nb', 'NO');
-    Locale.NORWEGIAN_NYNORSK = new Locale('nn', 'NO');
+    Locale.NORWEGIAN_BOKMAL = new Locale('nb', 'NO', 'nb'); // default in cldr-data, no nb-NO
+    Locale.NORWEGIAN_NYNORSK = new Locale('nn', 'NO', 'nn'); // default in cldr-data, no nn-NO
     Locale.POLISH = new Locale('pl');
     Locale.SLOVAK = new Locale('sk');
     Locale.TURKISH = new Locale('tr');
