@@ -162,8 +162,17 @@ export class OffsetDateTime extends Temporal {
     until(endExclusive, unit) {
         let end = OffsetDateTime.from(endExclusive);
         if (unit instanceof ChronoUnit) {
-            end = end.withOffsetSameInstant(this._offset);
-            return this._dateTime.until(end._dateTime, unit);
+            let start = this;
+            try {
+                end = end.withOffsetSameInstant(this._offset);
+            } catch (e) {
+                if (!(e instanceof DateTimeException)) {
+                    throw e;
+                }
+                // The end may fall outside the supported dates at the start's offset.
+                start = this.withOffsetSameInstant(end._offset);
+            }
+            return start._dateTime.until(end._dateTime, unit);
         }
         return unit.between(this, end);
     }

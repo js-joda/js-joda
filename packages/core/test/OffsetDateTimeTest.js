@@ -84,6 +84,16 @@ describe('js-joda OffsetDateTime', () => {
             expect(odt.until(other, ChronoUnit.YEARS)).to.equal(5);
         });
 
+        it('should measure hours to MAX when its UTC date is out of range', () => {
+            const start = LocalDateTime.MAX.atOffset(ZoneOffset.UTC);
+            expect(start.until(OffsetDateTime.MAX, ChronoUnit.HOURS)).to.equal(18);
+        });
+
+        it('should count whole days back to MIN when its UTC date is out of range', () => {
+            const start = LocalDateTime.MIN.plusHours(6).atOffset(ZoneOffset.UTC);
+            expect(start.until(OffsetDateTime.MIN, ChronoUnit.DAYS)).to.equal(-1);
+        });
+
         it('should support non-ChronoUnit', () => {
             class CustomUnit extends TemporalUnit {
                 between() {
